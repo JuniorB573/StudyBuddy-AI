@@ -209,13 +209,76 @@ ${clipped}`;
 }
 
 function parseJsonSafe(raw) {
-  const cleaned = String(raw || '')
+  let cleaned = String(raw || '')
     .trim()
-    .replace(/^```(?:json)?/i, '')
-    .replace(/```$/i, '')
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
     .trim();
-  return JSON.parse(cleaned);
+
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+  }
+
+  try {
+    return JSON.parse(cleaned);
+  } catch (_) {
+    // Strip trailing commas before } or ] as a defensive cleanup
+    const fixed = cleaned.replace(/,\s*([}\]])/g, '$1');
+    return JSON.parse(fixed);
+  }
 }
+
+const GEMINI_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  required: ['title', 'overview', 'keyConcepts', 'summaryPoints', 'cards', 'quiz'],
+  properties: {
+    title: { type: 'STRING' },
+    overview: { type: 'STRING' },
+    keyConcepts: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        required: ['term', 'definition'],
+        properties: {
+          term: { type: 'STRING' },
+          definition: { type: 'STRING' }
+        }
+      }
+    },
+    summaryPoints: {
+      type: 'ARRAY',
+      items: { type: 'STRING' }
+    },
+    cards: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        required: ['term', 'q', 'a'],
+        properties: {
+          term: { type: 'STRING' },
+          q: { type: 'STRING' },
+          a: { type: 'STRING' }
+        }
+      }
+    },
+    quiz: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        required: ['q', 'opts', 'correct', 'explanation', 'sourceQuote'],
+        properties: {
+          q: { type: 'STRING' },
+          opts: { type: 'ARRAY', items: { type: 'STRING' } },
+          correct: { type: 'INTEGER' },
+          explanation: { type: 'STRING' },
+          sourceQuote: { type: 'STRING' }
+        }
+      }
+    }
+  }
+};
 
 async function discoverGeminiModels(apiKey) {
   try {
@@ -231,7 +294,10 @@ async function discoverGeminiModels(apiKey) {
           m.supportedGenerationMethods.includes('generateContent')
       )
       .map((m) => String(m.name || '').replace(/^models\//, ''))
-      .filter((name) => name && !/(embedding|imagen|veo|tts|audio|robotics|computer-use)/i.test(name));
+      .filter(
+        (name) =>
+          name && !/(embedding|imagen|veo|tts|audio|robotics|computer-use|omni)/i.test(name)
+      );
 
     const flashModels = models.filter((n) => /flash/i.test(n)).reverse();
     const otherModels = models.filter((n) => !/flash/i.test(n)).reverse();
@@ -242,9 +308,9 @@ async function discoverGeminiModels(apiKey) {
 }
 
 async function callGemini(env, prompt, photos) {
-  const preferred = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  const preferred = env.GEMINI_MODEL || 'gemini-3.8-flash';
   const fastCandidates = Array.from(
-    new Set([preferred, 'gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-3-flash'])
+    new Set([preferred, 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'])
   );
   const parts = [{ text: prompt }];
 
@@ -273,8 +339,9 @@ async function callGemini(env, prompt, photos) {
         body: JSON.stringify({
           contents: [{ parts }],
           generationConfig: {
-            temperature: 0.35,
-            responseMimeType: 'application/json'
+            temperature: 0.25,
+            responseMimeType: 'application/json',
+            responseSchema: GEMINI_RESPONSE_SCHEMA
           }
         })
       });
@@ -282,13 +349,18 @@ async function callGemini(env, prompt, photos) {
       if (res.ok) {
         const payload = await res.json();
         const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('Empty response from Gemini');
-        return { ok: true, data: parseJsonSafe(rawText) };
+        if (!rawText) continue;
+        try {
+          return { ok: true, data: parseJsonSafe(rawText) };
+        } catch (parseErr) {
+          lastError = `JSON parse error [${model}]: ${parseErr.message}`;
+          continue;
+        }
       }
 
       const errText = await res.text();
       lastError = `Gemini API error (${res.status}) [${model}]: ${errText.slice(0, 180)}`;
-      if (res.status !== 404 && res.status !== 503 && res.status !== 429) {
+      if (res.status !== 404 && res.status !== 503 && res.status !== 429 && res.status !== 400) {
         throw new Error(lastError);
       }
     }

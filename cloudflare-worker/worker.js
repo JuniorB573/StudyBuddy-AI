@@ -215,7 +215,13 @@ function parseJsonSafe(raw) {
 async function callGemini(env, prompt, photos) {
   const preferred = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const candidates = Array.from(
-    new Set([preferred, 'gemini-3.5-flash-lite', 'gemini-3-flash', 'gemini-2.5-flash'])
+    new Set([
+      preferred,
+      'gemini-3.5-flash-lite',
+      'gemini-3-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash'
+    ])
   );
   const parts = [{ text: prompt }];
 
@@ -258,7 +264,7 @@ async function callGemini(env, prompt, photos) {
 
     const errText = await res.text();
     lastError = `Gemini API error (${res.status}): ${errText.slice(0, 180)}`;
-    if (res.status !== 404) {
+    if (res.status !== 404 && res.status !== 503 && res.status !== 429) {
       throw new Error(lastError);
     }
   }

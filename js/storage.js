@@ -5,6 +5,7 @@
     USERS: 'sb_users_v1',
     ACTIVE_USER: 'sb_active_user_v1',
     LANG: 'sb_ui_lang_v1',
+    ADMIN_CONFIG: 'sb_admin_config_v1',
     WORKSPACE_PREFIX: 'sb_workspace_v1_'
   };
 
@@ -79,6 +80,28 @@
     }
   }
 
+  function getAdminConfig() {
+    const def = {
+      announcement: '',
+      googleClientId: '',
+      allowDemo: true
+    };
+    const data = readJSON(KEYS.ADMIN_CONFIG, def);
+    return {
+      announcement: typeof data.announcement === 'string' ? data.announcement : '',
+      googleClientId: typeof data.googleClientId === 'string' ? data.googleClientId : '',
+      allowDemo: data.allowDemo !== false
+    };
+  }
+
+  function saveAdminConfig(cfg) {
+    return writeJSON(KEYS.ADMIN_CONFIG, {
+      announcement: String(cfg.announcement || '').trim(),
+      googleClientId: String(cfg.googleClientId || '').trim(),
+      allowDemo: cfg.allowDemo !== false
+    });
+  }
+
   function getWorkspace(userId) {
     const empty = {
       sessions: [],
@@ -101,6 +124,14 @@
     return writeJSON(KEYS.WORKSPACE_PREFIX + userId, workspace);
   }
 
+  function deleteWorkspace(userId) {
+    try {
+      localStorage.removeItem(KEYS.WORKSPACE_PREFIX + userId);
+    } catch (_) {
+      // Ignore
+    }
+  }
+
   global.SB_STORAGE = {
     currentWeekKey,
     getLang,
@@ -109,7 +140,10 @@
     saveUsers,
     getActiveUserId,
     setActiveUserId,
+    getAdminConfig,
+    saveAdminConfig,
     getWorkspace,
-    saveWorkspace
+    saveWorkspace,
+    deleteWorkspace
   };
 })(window);

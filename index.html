@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f7f4">
-  <meta name="description" content="StudyBuddy AI — Recall-first study workspace for turning course notes into active recall prompts, flashcards, and quizzes.">
+  <meta name="description" content="StudyBuddy AI — Recall-first study workspace with voice practice, course photos, and admin dashboard.">
   <title>StudyBuddy AI — Study smarter</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/styles.css">
   <script defer src="js/i18n.js"></script>
   <script defer src="js/storage.js"></script>
+  <script defer src="js/voice.js"></script>
   <script defer src="js/study-engine.js"></script>
   <script defer src="js/auth.js"></script>
   <script defer src="js/app.js"></script>
@@ -34,6 +35,7 @@
           <button type="button" class="user-pill" id="userPillBtn" aria-haspopup="true">
             <span class="avatar" id="headerAvatar">?</span>
             <span class="user-pill-name" id="headerUserName">User</span>
+            <span class="admin-pill hidden" id="adminRolePill">ADMIN</span>
             <span class="user-pill-caret" aria-hidden="true">▾</span>
           </button>
           <div class="user-dropdown hidden" id="userDropdown" role="menu">
@@ -41,7 +43,8 @@
               <strong id="dropdownFullName">User</strong>
               <span id="dropdownEmail">user@example.com</span>
             </div>
-            <button type="button" id="menuProfileBtn" role="menuitem">⚙ Profile &amp; goal</button>
+            <button type="button" id="menuProfileBtn" role="menuitem">⚙ Profile &amp; photo</button>
+            <button type="button" id="menuAdminBtn" class="hidden" role="menuitem">🛡 Admin dashboard</button>
             <button type="button" id="menuExportBtn" role="menuitem">↓ Export study data</button>
             <button type="button" id="menuSignoutBtn" class="danger" role="menuitem">↪ Sign out</button>
           </div>
@@ -60,24 +63,24 @@
 
             <div class="auth-features">
               <div class="auth-feature">
-                <div class="auth-feature-ico">◉</div>
+                <div class="auth-feature-ico">🎙</div>
                 <div>
-                  <strong id="authFeat1Title">Active recall first</strong>
-                  <span id="authFeat1Desc">Test what you remember before re-reading, then spot exact gaps in your notes.</span>
+                  <strong id="authFeat1Title">Active recall &amp; voice practice</strong>
+                  <span id="authFeat1Desc">Speak or write what you remember before re-reading, and listen to your summaries aloud.</span>
                 </div>
               </div>
               <div class="auth-feature">
-                <div class="auth-feature-ico">▣</div>
+                <div class="auth-feature-ico">📷</div>
                 <div>
-                  <strong id="authFeat2Title">Flashcards &amp; shuffled quizzes</strong>
-                  <span id="authFeat2Desc">Practice interactive decks and multiple-choice questions with instant explanations.</span>
+                  <strong id="authFeat2Title">Notes, PDFs &amp; course photos</strong>
+                  <span id="authFeat2Desc">Paste text, import PDF/TXT files, or attach a photo of your notes with optional OCR.</span>
                 </div>
               </div>
               <div class="auth-feature">
                 <div class="auth-feature-ico">✦</div>
                 <div>
-                  <strong id="authFeat3Title">Personalized workspace</strong>
-                  <span id="authFeat3Desc">Your name, study level, weekly target, and history stay organized in one place.</span>
+                  <strong id="authFeat3Title">Personal &amp; admin workspace</strong>
+                  <span id="authFeat3Desc">Sign up with email &amp; password or Google, personalize your photo, and manage your goals.</span>
                 </div>
               </div>
             </div>
@@ -92,11 +95,23 @@
             <button type="button" id="tabSignin" role="tab">Sign in</button>
           </div>
 
+          <button type="button" class="google-btn" id="googleAuthBtn">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+              <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+              <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+              <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+            </svg>
+            <span id="googleBtnLabel">Continue with Google</span>
+          </button>
+
+          <div class="auth-divider" id="orDivider">or</div>
+
           <form id="authForm" class="auth-form" novalidate>
             <div id="signupOnlyFields">
               <div class="field">
                 <label for="authName" id="labelName">Full name</label>
-                <input id="authName" type="text" autocomplete="name" placeholder="e.g. Alex Martin">
+                <input id="authName" type="text" autocomplete="name" placeholder="e.g. Junior Biahou">
               </div>
             </div>
 
@@ -110,6 +125,18 @@
               <div class="pw-wrap">
                 <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters">
                 <button type="button" class="pw-toggle" id="pwToggle">Show</button>
+              </div>
+            </div>
+
+            <div class="field" id="signupPhotoField">
+              <label id="labelPhotoOptional">Profile photo (optional)</label>
+              <div class="avatar-upload-row">
+                <div class="avatar" id="signupAvatarPreview">?</div>
+                <div class="avatar-upload-actions">
+                  <button type="button" class="upload-action" id="signupAvatarBtn">Choose photo</button>
+                  <button type="button" class="upload-action hidden" id="signupAvatarRemove">Remove</button>
+                  <input type="file" id="signupAvatarInput" class="file-input" accept="image/*">
+                </div>
               </div>
             </div>
 
@@ -137,8 +164,7 @@
             <button type="submit" class="primary" id="authSubmit">Create my workspace</button>
           </form>
 
-          <div class="auth-divider" id="orDivider">or explore first</div>
-          <button type="button" class="secondary-btn" id="demoBtn">Try interactive demo account</button>
+          <button type="button" class="secondary-btn" id="demoBtn" style="margin-top:12px">Try interactive demo account</button>
           <p class="auth-note" id="authLocalNote">Accounts and study sets are saved locally in this browser.</p>
         </div>
       </div>
@@ -161,6 +187,9 @@
           <button type="button" data-nav="history">
             <span class="ico">◷</span><span id="navHistoryLabel">History</span>
           </button>
+          <button type="button" class="hidden" data-nav="admin" id="navAdminBtn">
+            <span class="ico">🛡</span><span id="navAdminLabel">Admin dashboard</span>
+          </button>
         </nav>
 
         <div class="side-card">
@@ -177,7 +206,13 @@
           <button type="button" data-mnav="cards" id="mobCards">Flashcards</button>
           <button type="button" data-mnav="quizzes" id="mobQuizzes">Quizzes</button>
           <button type="button" data-mnav="history" id="mobHistory">History</button>
+          <button type="button" class="hidden" data-mnav="admin" id="mobAdmin">Admin</button>
         </nav>
+
+        <div class="announcement-banner hidden" id="announcementBanner">
+          <span>📣</span>
+          <p id="announcementText"></p>
+        </div>
 
         <div class="greeting">
           <div>
@@ -188,105 +223,135 @@
           <div class="date-chip" id="dateBadge">☀️ A bright day to learn</div>
         </div>
 
-        <section class="hero" id="heroSection">
-          <div class="hero-title" id="heroTitle">Your next lesson, made easier.</div>
-          <p id="heroSub">Paste your notes or upload a PDF / TXT / MD file. StudyBuddy prepares recall prompts, flashcards, and a quiz.</p>
+        <div id="studentWorkspaceBlocks">
+          <section class="hero" id="heroSection">
+            <div class="hero-title" id="heroTitle">Your next lesson, made easier.</div>
+            <p id="heroSub">Paste notes, upload a PDF/TXT, attach a course photo, or dictate aloud.</p>
 
-          <div class="source-row">
-            <div class="source-tabs">
-              <button type="button" class="sel" id="textTab">✎ Paste notes</button>
-              <button type="button" id="pdfTab">▧ Upload file (PDF / TXT)</button>
+            <div class="source-row">
+              <div class="source-tabs">
+                <button type="button" class="sel" id="textTab">✎ Paste notes</button>
+                <button type="button" id="pdfTab">▧ File (PDF / TXT)</button>
+                <button type="button" id="photoTab">📷 Course photo</button>
+              </div>
+
+              <div class="sample-pills">
+                <span class="sample-label" id="quickTryLabel">Try sample:</span>
+                <div id="samplePills" class="sample-pills"></div>
+              </div>
             </div>
 
-            <div class="sample-pills">
-              <span class="sample-label" id="quickTryLabel">Try sample:</span>
-              <div id="samplePills" class="sample-pills"></div>
+            <div id="textPane" class="input-wrap">
+              <textarea id="courseText" placeholder="Paste or dictate your lesson notes here…"></textarea>
+              <div class="textarea-subbar">
+                <button type="button" class="voice-btn" id="dictateCourseBtn">🎙 Dictate notes</button>
+                <div class="char-counter" id="charCounter">0 chars</div>
+              </div>
+            </div>
+
+            <div id="pdfPane" class="upload-row hidden">
+              <div class="upload-icon">⇧</div>
+              <div class="upload-meta">
+                <strong id="fileTitle">Drop your PDF, TXT, or MD file here</strong>
+                <p id="pdfHint">PDF, TXT, or MD up to 20 MB · Text is extracted directly in your browser</p>
+              </div>
+              <div class="upload-actions">
+                <button type="button" class="upload-action hidden" id="clearFile">Remove</button>
+                <button type="button" class="upload-action" id="chooseFile">Browse</button>
+              </div>
+              <input class="file-input" type="file" id="fileInput" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown">
+            </div>
+
+            <div id="photoPane" class="photo-pane hidden">
+              <div id="photoDropZone" class="upload-row">
+                <div class="upload-icon">📷</div>
+                <div class="upload-meta">
+                  <strong id="photoDropTitle">Drop photos of your notes or textbook</strong>
+                  <p id="photoDropHint">JPG, PNG, or WEBP (multiple allowed or Ctrl+V paste) · Preview &amp; OCR</p>
+                </div>
+                <div class="upload-actions">
+                  <button type="button" class="upload-action hidden" id="runOcrBtn">✨ Extract text (OCR)</button>
+                  <button type="button" class="upload-action hidden" id="clearPhotoBtn">Remove</button>
+                  <button type="button" class="upload-action" id="choosePhotoBtn">Browse</button>
+                </div>
+                <input class="file-input" type="file" id="photoInput" accept="image/*" multiple>
+              </div>
+
+              <div id="photoPreviewBox" class="photo-preview-box hidden">
+                <div id="photoGalleryGrid" class="photo-gallery-grid"></div>
+                <textarea id="photoNotes" placeholder="Extracted text will appear here, or write notes about these photos…"></textarea>
+              </div>
+            </div>
+
+            <div class="textarea-foot">
+              <div class="options">
+                <label>
+                  <span id="courseLangLabel">Course language</span>
+                  <select id="language">
+                    <option value="English">English</option>
+                    <option value="Français">Français</option>
+                    <option value="Español">Español</option>
+                    <option value="Deutsch">Deutsch</option>
+                  </select>
+                </label>
+                <label>
+                  <span id="courseLevelLabel">Level</span>
+                  <select id="level">
+                    <option value="middle">Middle school</option>
+                    <option value="high" selected>High school</option>
+                    <option value="university">University</option>
+                  </select>
+                </label>
+              </div>
+              <button type="button" class="primary" id="generate">✨ Create my study set</button>
+            </div>
+          </section>
+
+          <section class="method-banner" id="methodBanner">
+            <div class="method-icon">◉</div>
+            <div class="method-copy">
+              <strong id="methodTitle">Recall before you review</strong>
+              <p id="methodText">Write or speak what you remember first. StudyBuddy spots missed concepts and links straight back to your notes.</p>
+            </div>
+            <button type="button" class="method-cta" id="methodCta">Try a 2-minute recall →</button>
+          </section>
+
+          <div class="stats" id="statsRow">
+            <div class="stat">
+              <div class="stat-icon purple">▤</div>
+              <div><strong id="statSummary">0</strong><span id="statSummaryLabel">study sets created</span></div>
+            </div>
+            <div class="stat">
+              <div class="stat-icon mint">▣</div>
+              <div><strong id="statCards">0</strong><span id="statCardsLabel">flashcards ready</span></div>
+            </div>
+            <div class="stat">
+              <div class="stat-icon peach">☷</div>
+              <div><strong id="statQuizzes">0</strong><span id="statQuizzesLabel">quizzes completed</span></div>
             </div>
           </div>
 
-          <div id="textPane" class="input-wrap">
-            <textarea id="courseText" placeholder="Paste your lesson notes here…"></textarea>
-            <div class="char-counter" id="charCounter">0 chars</div>
+          <div class="section-head">
+            <h2 id="sectionHeading">Continue studying</h2>
+            <button type="button" class="link-btn" id="viewAll">View all →</button>
           </div>
 
-          <div id="pdfPane" class="upload-row hidden">
-            <div class="upload-icon">⇧</div>
-            <div class="upload-meta">
-              <strong id="fileTitle">Drop your PDF, TXT, or MD file here</strong>
-              <p id="pdfHint">PDF, TXT, or MD up to 20 MB · Text is extracted directly in your browser</p>
+          <div class="view-toolbar hidden" id="historyToolbar">
+            <input type="search" class="search-input" id="searchInput" placeholder="Search study sets by title or topic…">
+          </div>
+
+          <div class="results" id="results"></div>
+
+          <section class="reviews-box hidden" id="reviewsBox">
+            <div class="section-head" style="margin-bottom:4px">
+              <h2 id="reviewsHeading">Scheduled reviews</h2>
             </div>
-            <div class="upload-actions">
-              <button type="button" class="upload-action hidden" id="clearFile">Remove</button>
-              <button type="button" class="upload-action" id="chooseFile">Browse</button>
-            </div>
-            <input class="file-input" type="file" id="fileInput" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown">
-          </div>
-
-          <div class="textarea-foot">
-            <div class="options">
-              <label>
-                <span id="courseLangLabel">Course language</span>
-                <select id="language">
-                  <option value="English">English</option>
-                  <option value="Français">Français</option>
-                  <option value="Español">Español</option>
-                  <option value="Deutsch">Deutsch</option>
-                </select>
-              </label>
-              <label>
-                <span id="courseLevelLabel">Level</span>
-                <select id="level">
-                  <option value="middle">Middle school</option>
-                  <option value="high" selected>High school</option>
-                  <option value="university">University</option>
-                </select>
-              </label>
-            </div>
-            <button type="button" class="primary" id="generate">✨ Create my study set</button>
-          </div>
-        </section>
-
-        <section class="method-banner" id="methodBanner">
-          <div class="method-icon">◉</div>
-          <div class="method-copy">
-            <strong id="methodTitle">Recall before you review</strong>
-            <p id="methodText">Write what you remember first. StudyBuddy spots the missed concepts and links straight back to your notes.</p>
-          </div>
-          <button type="button" class="method-cta" id="methodCta">Try a 2-minute recall →</button>
-        </section>
-
-        <div class="stats" id="statsRow">
-          <div class="stat">
-            <div class="stat-icon purple">▤</div>
-            <div><strong id="statSummary">0</strong><span id="statSummaryLabel">study sets created</span></div>
-          </div>
-          <div class="stat">
-            <div class="stat-icon mint">▣</div>
-            <div><strong id="statCards">0</strong><span id="statCardsLabel">flashcards ready</span></div>
-          </div>
-          <div class="stat">
-            <div class="stat-icon peach">☷</div>
-            <div><strong id="statQuizzes">0</strong><span id="statQuizzesLabel">quizzes completed</span></div>
-          </div>
+            <div class="review-list" id="reviewList"></div>
+          </section>
         </div>
 
-        <div class="section-head">
-          <h2 id="sectionHeading">Continue studying</h2>
-          <button type="button" class="link-btn" id="viewAll">View all →</button>
-        </div>
-
-        <div class="view-toolbar hidden" id="historyToolbar">
-          <input type="search" class="search-input" id="searchInput" placeholder="Search study sets by title or topic…">
-        </div>
-
-        <div class="results" id="results"></div>
-
-        <section class="reviews-box hidden" id="reviewsBox">
-          <div class="section-head" style="margin-bottom:4px">
-            <h2 id="reviewsHeading">Scheduled reviews</h2>
-          </div>
-          <div class="review-list" id="reviewList"></div>
-        </section>
+        <!-- Admin Dashboard (biahoujunior@gmail.com only) -->
+        <section id="adminSection" class="admin-section hidden"></section>
 
         <div class="footer-note" id="footerNote">Your notes stay private in your browser and belong to you. 💜</div>
       </main>
@@ -303,6 +368,11 @@
       </div>
       <div class="modal-body" id="modalBody"></div>
     </div>
+  </div>
+
+  <div class="lightbox-back" id="lightboxBack" role="dialog" aria-modal="true">
+    <button type="button" class="lightbox-close" id="closeLightbox" aria-label="Close">×</button>
+    <img id="lightboxImg" src="" alt="Full size preview">
   </div>
 </body>
 </html>

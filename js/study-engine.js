@@ -47,13 +47,11 @@
   ];
 
   const STOPWORDS = new Set([
-    // French
     'processus', 'plusieurs', 'permettent', 'egalement', 'principalement', 'comme', 'entre',
     'dans', 'avec', 'pour', 'cette', 'celui', 'celle', 'leurs', 'notre', 'votre', 'lorsque',
     'pendant', 'apres', 'avant', 'toujours', 'souvent', 'beaucoup', 'peuvent', 'faire',
     'devient', 'affirme', 'constitue', 'transforme', 'inspire', 'determine', 'remplace',
     'resout', 'nombre', 'periode', 'contexte', 'exemple', 'autres', 'toutes', 'chaque',
-    // English
     'process', 'because', 'through', 'between', 'during', 'before', 'after', 'always',
     'usually', 'several', 'another', 'without', 'inside', 'outside', 'around', 'which',
     'where', 'while', 'their', 'these', 'those', 'there', 'about', 'using', 'occurs',
@@ -112,7 +110,7 @@
     };
   }
 
-  function buildStudySession({ rawText, courseLang, level, titleOverride }) {
+  function buildStudySession({ rawText, courseLang, level, titleOverride, photos }) {
     const cleanText = String(rawText || '').trim();
     let sentences = splitSentences(cleanText);
     if (!sentences.length) sentences = [cleanText];
@@ -217,6 +215,7 @@
       id: 'set_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
       title,
       rawText: cleanText,
+      photos: Array.isArray(photos) ? photos : [],
       courseLang,
       level,
       createdAt: new Date().toISOString(),
@@ -231,16 +230,13 @@
   function evaluateRecall(session, userResponse) {
     const normResponse = normalizeForRecall(userResponse);
     const sentences = splitSentences(session.rawText);
-    const terms = (session.cards || [])
-      .map((c) => c.term)
-      .filter(Boolean);
+    const terms = (session.cards || []).map((c) => c.term).filter(Boolean);
 
     const hits = [];
     const misses = [];
 
     for (const term of terms) {
       const normTerm = normalizeForRecall(term);
-      // Match full term or strong stem (first 6 chars) for conjugated/plural variants
       const stem = normTerm.length > 6 ? normTerm.slice(0, 6) : normTerm;
       if (normResponse.includes(normTerm) || (stem.length >= 5 && normResponse.includes(stem))) {
         hits.push(term);
@@ -317,11 +313,43 @@
     return { ok: false, reason: 'unsupported' };
   }
 
+  let tesseractPromise = null;
+  function loadTesseract() {
+    if (global.Tesseract) return Promise.resolve(global.Tesseract);
+    if (tesseractPromise) return tesseractPromise;
+    tesseractPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      script.async = true;
+      script.onload = () => {
+        if (global.Tesseract) resolve(global.Tesseract);
+        else reject(new Error('tesseract unavailable'));
+      };
+      script.onerror = () => reject(new Error('tesseract load error'));
+      document.head.appendChild(script);
+    });
+    return tesseractPromise;
+  }
+
+  async function extractImageText(imageDataUrl, uiLang) {
+    try {
+      const Tesseract = await loadTesseract();
+      const ocrLang = uiLang === 'fr' ? 'fra+eng' : 'eng+fra';
+      const result = await Tesseract.recognize(imageDataUrl, ocrLang);
+      const text = (result && result.data && result.data.text ? result.data.text : '').trim();
+      if (text.length < 15) return { ok: false, text: '' };
+      return { ok: true, text };
+    } catch (_) {
+      return { ok: false, text: '' };
+    }
+  }
+
   global.SB_ENGINE = {
     SAMPLES,
     splitSentences,
     buildStudySession,
     evaluateRecall,
-    extractFileText
+    extractFileText,
+    extractImageText
   };
 })(window);

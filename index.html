@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f4">
+  <meta name="description" content="StudyBuddy AI — Recall-first study workspace for turning course notes into active recall prompts, flashcards, and quizzes.">
+  <title>StudyBuddy AI — Study smarter</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/study-engine.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <div class="logo" aria-hidden="true">✳</div>
+        <span>StudyBuddy <em>AI</em></span>
+      </a>
+
+      <div class="topright">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" id="langEN" class="active">EN</button>
+          <button type="button" id="langFR">FR</button>
+        </div>
+
+        <button type="button" class="help-btn" id="helpBtn">How it works</button>
+
+        <div class="user-menu-wrap hidden" id="userMenuWrap">
+          <button type="button" class="user-pill" id="userPillBtn" aria-haspopup="true">
+            <span class="avatar" id="headerAvatar">?</span>
+            <span class="user-pill-name" id="headerUserName">User</span>
+            <span class="user-pill-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="user-dropdown hidden" id="userDropdown" role="menu">
+            <div class="user-dropdown-head">
+              <strong id="dropdownFullName">User</strong>
+              <span id="dropdownEmail">user@example.com</span>
+            </div>
+            <button type="button" id="menuProfileBtn" role="menuitem">⚙ Profile &amp; goal</button>
+            <button type="button" id="menuExportBtn" role="menuitem">↓ Export study data</button>
+            <button type="button" id="menuSignoutBtn" class="danger" role="menuitem">↪ Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Onboarding / Auth Screen -->
+    <section class="auth-screen" id="authScreen">
+      <div class="auth-shell">
+        <div class="auth-showcase">
+          <div>
+            <div class="auth-badge" id="authBadge">Recall-first study assistant</div>
+            <h1 id="authHeadline">Turn any lesson into active recall in seconds.</h1>
+            <p id="authSub">Create your study profile to save your lessons, flashcards, quiz scores, and tomorrow’s review queue.</p>
+
+            <div class="auth-features">
+              <div class="auth-feature">
+                <div class="auth-feature-ico">◉</div>
+                <div>
+                  <strong id="authFeat1Title">Active recall first</strong>
+                  <span id="authFeat1Desc">Test what you remember before re-reading, then spot exact gaps in your notes.</span>
+                </div>
+              </div>
+              <div class="auth-feature">
+                <div class="auth-feature-ico">▣</div>
+                <div>
+                  <strong id="authFeat2Title">Flashcards &amp; shuffled quizzes</strong>
+                  <span id="authFeat2Desc">Practice interactive decks and multiple-choice questions with instant explanations.</span>
+                </div>
+              </div>
+              <div class="auth-feature">
+                <div class="auth-feature-ico">✦</div>
+                <div>
+                  <strong id="authFeat3Title">Personalized workspace</strong>
+                  <span id="authFeat3Desc">Your name, study level, weekly target, and history stay organized in one place.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="auth-trust" id="authTrust">Static front-end workspace · Data stays private in your browser.</div>
+        </div>
+
+        <div class="auth-panel">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" id="tabSignup" class="active" role="tab">Create account</button>
+            <button type="button" id="tabSignin" role="tab">Sign in</button>
+          </div>
+
+          <form id="authForm" class="auth-form" novalidate>
+            <div id="signupOnlyFields">
+              <div class="field">
+                <label for="authName" id="labelName">Full name</label>
+                <input id="authName" type="text" autocomplete="name" placeholder="e.g. Alex Martin">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="authEmail" id="labelEmail">Email address</label>
+              <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+            </div>
+
+            <div class="field">
+              <label for="authPassword" id="labelPassword">Password</label>
+              <div class="pw-wrap">
+                <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+                <button type="button" class="pw-toggle" id="pwToggle">Show</button>
+              </div>
+            </div>
+
+            <div class="field-row" id="signupExtras">
+              <div class="field">
+                <label for="authLevel" id="labelAuthLevel">Study level</label>
+                <select id="authLevel">
+                  <option value="middle">Middle school</option>
+                  <option value="high" selected>High school</option>
+                  <option value="university">University</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="authGoal" id="labelAuthGoal">Weekly goal</label>
+                <select id="authGoal">
+                  <option value="3">3 sessions / week</option>
+                  <option value="5" selected>5 sessions / week</option>
+                  <option value="7">7 sessions / week</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-error hidden" id="authError" role="alert"></div>
+
+            <button type="submit" class="primary" id="authSubmit">Create my workspace</button>
+          </form>
+
+          <div class="auth-divider" id="orDivider">or explore first</div>
+          <button type="button" class="secondary-btn" id="demoBtn">Try interactive demo account</button>
+          <p class="auth-note" id="authLocalNote">Accounts and study sets are saved locally in this browser.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Workspace -->
+    <div class="layout hidden" id="workspaceView">
+      <aside class="sidebar">
+        <p class="side-title" id="sideTitle">WORKSPACE</p>
+        <nav class="nav" aria-label="Workspace navigation">
+          <button type="button" class="active" data-nav="overview">
+            <span class="ico">⌂</span><span id="navOverviewLabel">Overview</span><span class="nav-count" id="navCountAll">0</span>
+          </button>
+          <button type="button" data-nav="cards">
+            <span class="ico">▤</span><span id="navCardsLabel">My flashcards</span><span class="nav-count" id="navCountCards">0</span>
+          </button>
+          <button type="button" data-nav="quizzes">
+            <span class="ico">☷</span><span id="navQuizzesLabel">My quizzes</span><span class="nav-count" id="navCountQuizzes">0</span>
+          </button>
+          <button type="button" data-nav="history">
+            <span class="ico">◷</span><span id="navHistoryLabel">History</span>
+          </button>
+        </nav>
+
+        <div class="side-card">
+          <strong id="goalTitle">✨ Your weekly goal</strong>
+          <p id="goalDesc">Every recall check, flashcard deck, or quiz moves you closer to your goal.</p>
+          <div class="progress"><i id="goalProgressBar"></i></div>
+          <div class="small" id="goalMeta">0 of 5 sessions this week</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <nav class="mobile-nav" aria-label="Mobile navigation">
+          <button type="button" class="active" data-mnav="overview" id="mobOverview">Overview</button>
+          <button type="button" data-mnav="cards" id="mobCards">Flashcards</button>
+          <button type="button" data-mnav="quizzes" id="mobQuizzes">Quizzes</button>
+          <button type="button" data-mnav="history" id="mobHistory">History</button>
+        </nav>
+
+        <div class="greeting">
+          <div>
+            <div class="eyebrow" id="todayEyebrow">MONDAY 7 DECEMBER</div>
+            <h1 id="greetingTitle">Good morning <span>👋</span></h1>
+            <p id="welcomeSub">Ready to turn your notes into lasting memory?</p>
+          </div>
+          <div class="date-chip" id="dateBadge">☀️ A bright day to learn</div>
+        </div>
+
+        <section class="hero" id="heroSection">
+          <div class="hero-title" id="heroTitle">Your next lesson, made easier.</div>
+          <p id="heroSub">Paste your notes or upload a PDF / TXT / MD file. StudyBuddy prepares recall prompts, flashcards, and a quiz.</p>
+
+          <div class="source-row">
+            <div class="source-tabs">
+              <button type="button" class="sel" id="textTab">✎ Paste notes</button>
+              <button type="button" id="pdfTab">▧ Upload file (PDF / TXT)</button>
+            </div>
+
+            <div class="sample-pills">
+              <span class="sample-label" id="quickTryLabel">Try sample:</span>
+              <div id="samplePills" class="sample-pills"></div>
+            </div>
+          </div>
+
+          <div id="textPane" class="input-wrap">
+            <textarea id="courseText" placeholder="Paste your lesson notes here…"></textarea>
+            <div class="char-counter" id="charCounter">0 chars</div>
+          </div>
+
+          <div id="pdfPane" class="upload-row hidden">
+            <div class="upload-icon">⇧</div>
+            <div class="upload-meta">
+              <strong id="fileTitle">Drop your PDF, TXT, or MD file here</strong>
+              <p id="pdfHint">PDF, TXT, or MD up to 20 MB · Text is extracted directly in your browser</p>
+            </div>
+            <div class="upload-actions">
+              <button type="button" class="upload-action hidden" id="clearFile">Remove</button>
+              <button type="button" class="upload-action" id="chooseFile">Browse</button>
+            </div>
+            <input class="file-input" type="file" id="fileInput" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown">
+          </div>
+
+          <div class="textarea-foot">
+            <div class="options">
+              <label>
+                <span id="courseLangLabel">Course language</span>
+                <select id="language">
+                  <option value="English">English</option>
+                  <option value="Français">Français</option>
+                  <option value="Español">Español</option>
+                  <option value="Deutsch">Deutsch</option>
+                </select>
+              </label>
+              <label>
+                <span id="courseLevelLabel">Level</span>
+                <select id="level">
+                  <option value="middle">Middle school</option>
+                  <option value="high" selected>High school</option>
+                  <option value="university">University</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" class="primary" id="generate">✨ Create my study set</button>
+          </div>
+        </section>
+
+        <section class="method-banner" id="methodBanner">
+          <div class="method-icon">◉</div>
+          <div class="method-copy">
+            <strong id="methodTitle">Recall before you review</strong>
+            <p id="methodText">Write what you remember first. StudyBuddy spots the missed concepts and links straight back to your notes.</p>
+          </div>
+          <button type="button" class="method-cta" id="methodCta">Try a 2-minute recall →</button>
+        </section>
+
+        <div class="stats" id="statsRow">
+          <div class="stat">
+            <div class="stat-icon purple">▤</div>
+            <div><strong id="statSummary">0</strong><span id="statSummaryLabel">study sets created</span></div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon mint">▣</div>
+            <div><strong id="statCards">0</strong><span id="statCardsLabel">flashcards ready</span></div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon peach">☷</div>
+            <div><strong id="statQuizzes">0</strong><span id="statQuizzesLabel">quizzes completed</span></div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2 id="sectionHeading">Continue studying</h2>
+          <button type="button" class="link-btn" id="viewAll">View all →</button>
+        </div>
+
+        <div class="view-toolbar hidden" id="historyToolbar">
+          <input type="search" class="search-input" id="searchInput" placeholder="Search study sets by title or topic…">
+        </div>
+
+        <div class="results" id="results"></div>
+
+        <section class="reviews-box hidden" id="reviewsBox">
+          <div class="section-head" style="margin-bottom:4px">
+            <h2 id="reviewsHeading">Scheduled reviews</h2>
+          </div>
+          <div class="review-list" id="reviewList"></div>
+        </section>
+
+        <div class="footer-note" id="footerNote">Your notes stay private in your browser and belong to you. 💜</div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Study set</h2>
+        <button type="button" class="close" id="closeModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+</body>
+</html>

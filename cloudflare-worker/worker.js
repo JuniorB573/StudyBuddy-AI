@@ -29,12 +29,17 @@ export default {
         : env.OPENAI_API_KEY
           ? 'openai'
           : 'unconfigured';
+      const availableModels =
+        env.GEMINI_API_KEY && url.searchParams.get('models') === '1'
+          ? await discoverGeminiModels(env.GEMINI_API_KEY)
+          : undefined;
       return jsonResponse(
         {
           ok: true,
           service: 'studybuddy-ai-worker',
           provider: activeProvider,
-          path: url.pathname
+          path: url.pathname,
+          ...(availableModels ? { availableModels } : {})
         },
         200,
         corsHeaders
@@ -212,16 +217,34 @@ function parseJsonSafe(raw) {
   return JSON.parse(cleaned);
 }
 
+async function discoverGeminiModels(apiKey) {
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    );
+    if (!res.ok) return [];
+    const json = await res.json();
+    const models = (json.models || [])
+      .filter(
+        (m) =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent')
+      )
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter((name) => name && !/(embedding|imagen|veo|tts|audio|robotics|computer-use)/i.test(name));
+
+    const flashModels = models.filter((n) => /flash/i.test(n)).reverse();
+    const otherModels = models.filter((n) => !/flash/i.test(n)).reverse();
+    return [...flashModels, ...otherModels].slice(0, 8);
+  } catch (_) {
+    return [];
+  }
+}
+
 async function callGemini(env, prompt, photos) {
   const preferred = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-  const candidates = Array.from(
-    new Set([
-      preferred,
-      'gemini-3.5-flash-lite',
-      'gemini-3-flash',
-      'gemini-2.5-flash-lite',
-      'gemini-2.5-flash'
-    ])
+  const fastCandidates = Array.from(
+    new Set([preferred, 'gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-3-flash'])
   );
   const parts = [{ text: prompt }];
 
@@ -237,39 +260,53 @@ async function callGemini(env, prompt, photos) {
     }
   }
 
-  let lastError = 'Gemini request failed';
-  for (const model of candidates) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      model
-    )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+  const tryModels = async (modelList) => {
+    let lastError = 'Gemini request failed';
+    for (const model of modelList) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
 
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          temperature: 0.35,
-          responseMimeType: 'application/json'
-        }
-      })
-    });
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.35,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
 
-    if (res.ok) {
-      const payload = await res.json();
-      const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) throw new Error('Empty response from Gemini');
-      return parseJsonSafe(rawText);
+      if (res.ok) {
+        const payload = await res.json();
+        const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty response from Gemini');
+        return { ok: true, data: parseJsonSafe(rawText) };
+      }
+
+      const errText = await res.text();
+      lastError = `Gemini API error (${res.status}) [${model}]: ${errText.slice(0, 180)}`;
+      if (res.status !== 404 && res.status !== 503 && res.status !== 429) {
+        throw new Error(lastError);
+      }
     }
+    return { ok: false, error: lastError };
+  };
 
-    const errText = await res.text();
-    lastError = `Gemini API error (${res.status}): ${errText.slice(0, 180)}`;
-    if (res.status !== 404 && res.status !== 503 && res.status !== 429) {
-      throw new Error(lastError);
-    }
+  const firstAttempt = await tryModels(fastCandidates);
+  if (firstAttempt.ok) return firstAttempt.data;
+
+  const discovered = await discoverGeminiModels(env.GEMINI_API_KEY);
+  const remaining = discovered.filter((m) => !fastCandidates.includes(m));
+  if (remaining.length) {
+    const secondAttempt = await tryModels(remaining);
+    if (secondAttempt.ok) return secondAttempt.data;
+    throw new Error(secondAttempt.error);
   }
 
-  throw new Error(lastError);
+  throw new Error(firstAttempt.error);
 }
 
 async function callOpenAI(env, prompt) {

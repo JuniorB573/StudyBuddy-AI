@@ -1,5 +1,8 @@
 # StudyBuddy AI
 
+**Live site:** https://studybuddy-ai-seven-alpha.vercel.app/  
+**GitHub repository:** https://github.com/JuniorB573/StudyBuddy-AI
+
 A clean, responsive, bilingual (**EN / FR**) front-end study assistant built around an **active recall-first** workflow, featuring user authentication (Email + Password & Google Sign-In), an Administrator Dashboard, voice dictation & audio playback, and course photo integration.
 
 ## Features

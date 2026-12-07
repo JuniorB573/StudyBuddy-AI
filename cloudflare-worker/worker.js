@@ -6,7 +6,7 @@
  *
  * Environment Secrets / Variables to configure in Cloudflare Workers:
  *   - GEMINI_API_KEY   (recommended, Google AI Studio key)
- *   - GEMINI_MODEL     (optional, defaults to "gemini-2.5-flash")
+ *   - GEMINI_MODEL     (optional, defaults to "gemini-3.5-flash-lite")
  *   - OPENAI_API_KEY   (optional fallback / alternative if using OpenAI or Groq)
  *   - OPENAI_BASE_URL  (optional, defaults to "https://api.openai.com/v1")
  *   - OPENAI_MODEL     (optional, defaults to "gpt-4o-mini")
@@ -213,7 +213,10 @@ function parseJsonSafe(raw) {
 }
 
 async function callGemini(env, prompt, photos) {
-  const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const preferred = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  const candidates = Array.from(
+    new Set([preferred, 'gemini-3.5-flash-lite', 'gemini-3-flash', 'gemini-2.5-flash'])
+  );
   const parts = [{ text: prompt }];
 
   for (const dataUrl of photos) {
@@ -228,31 +231,39 @@ async function callGemini(env, prompt, photos) {
     }
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+  let lastError = 'Gemini request failed';
+  for (const model of candidates) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: {
-        temperature: 0.35,
-        responseMimeType: 'application/json'
-      }
-    })
-  });
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: {
+          temperature: 0.35,
+          responseMimeType: 'application/json'
+        }
+      })
+    });
 
-  if (!res.ok) {
+    if (res.ok) {
+      const payload = await res.json();
+      const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('Empty response from Gemini');
+      return parseJsonSafe(rawText);
+    }
+
     const errText = await res.text();
-    throw new Error(`Gemini API error (${res.status}): ${errText.slice(0, 180)}`);
+    lastError = `Gemini API error (${res.status}): ${errText.slice(0, 180)}`;
+    if (res.status !== 404) {
+      throw new Error(lastError);
+    }
   }
 
-  const payload = await res.json();
-  const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) throw new Error('Empty response from Gemini');
-  return parseJsonSafe(rawText);
+  throw new Error(lastError);
 }
 
 async function callOpenAI(env, prompt) {

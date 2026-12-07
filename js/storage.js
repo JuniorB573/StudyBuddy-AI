@@ -83,7 +83,7 @@
 
   const DEFAULT_GOOGLE_CLIENT_ID =
     '748508973973-qnbq8u0s92rsa98fv4vkparfank9hu18.apps.googleusercontent.com';
-  const DEFAULT_WORKER_URL = '';
+  const DEFAULT_WORKER_URL = 'https://studybuddy-ia.mariejunior564.workers.dev';
 
   function getAdminConfig() {
     const def = {
@@ -117,7 +117,7 @@
       workerUrl: adminCfg.workerUrl || DEFAULT_WORKER_URL,
       provider: 'gemini',
       apiKey: '',
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       baseUrl: ''
     };
     const data = readJSON(KEYS.AI_CONFIG, def);
@@ -128,7 +128,7 @@
       apiKey: typeof data.apiKey === 'string' ? data.apiKey.trim() : '',
       model: typeof data.model === 'string' && data.model.trim()
         ? data.model.trim()
-        : (data.provider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash'),
+        : (data.provider === 'openai' ? 'gpt-4o-mini' : 'gemini-3.5-flash-lite'),
       baseUrl: typeof data.baseUrl === 'string' ? data.baseUrl.trim() : ''
     };
   }

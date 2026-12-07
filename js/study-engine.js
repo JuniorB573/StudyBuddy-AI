@@ -505,7 +505,7 @@
         const textOut = json?.choices?.[0]?.message?.content;
         parsed = parseAiJson(textOut);
       } else {
-        const model = cfg.model || 'gemini-2.5-flash';
+        const model = cfg.model || 'gemini-3.5-flash-lite';
         const parts = [{ text: prompt }];
         if (Array.isArray(photos) && photos.length) {
           photos.slice(0, 2).forEach((dataUrl) => {

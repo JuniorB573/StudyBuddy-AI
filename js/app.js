@@ -1644,7 +1644,7 @@
           </div>
           <div class="field">
             <label for="aiModelInput">${escapeHtml(copy.aiModelLabel)}</label>
-            <input id="aiModelInput" type="text" value="${escapeHtml(cfg.model || 'gemini-2.5-flash')}">
+            <input id="aiModelInput" type="text" value="${escapeHtml(cfg.model || 'gemini-3.5-flash-lite')}">
           </div>
         </div>
         <div class="field">
@@ -1667,10 +1667,10 @@
     const syncProviderFields = () => {
       const isOpenAi = provSel.value === 'openai';
       $('#aiBaseUrlWrap').classList.toggle('hidden', !isOpenAi);
-      if (isOpenAi && $('#aiModelInput').value === 'gemini-2.5-flash') {
+      if (isOpenAi && $('#aiModelInput').value === 'gemini-3.5-flash-lite') {
         $('#aiModelInput').value = 'gpt-4o-mini';
       } else if (!isOpenAi && $('#aiModelInput').value === 'gpt-4o-mini') {
-        $('#aiModelInput').value = 'gemini-2.5-flash';
+        $('#aiModelInput').value = 'gemini-3.5-flash-lite';
       }
     };
     provSel.onchange = syncProviderFields;
@@ -1695,7 +1695,7 @@
         workerUrl: '',
         provider: 'gemini',
         apiKey: '',
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         baseUrl: ''
       });
       updateAiStatusBadge();

@@ -84,7 +84,10 @@
 
   function getCurrentUser() {
     const activeId = global.SB_STORAGE.getActiveUserId();
-    if (!activeId) return null;
+    if (!activeId || activeId === 'usr_demo') {
+      if (activeId === 'usr_demo') global.SB_STORAGE.setActiveUserId(null);
+      return null;
+    }
     const users = global.SB_STORAGE.getUsers();
     return users.find((u) => u.id === activeId) || null;
   }
@@ -116,7 +119,6 @@
       level: level || 'high',
       weeklyGoal: Number(weeklyGoal) || 5,
       avatarUrl: avatarUrl || '',
-      isDemo: false,
       createdAt: new Date().toISOString()
     };
 
@@ -182,7 +184,6 @@
         level: level || 'high',
         weeklyGoal: Number(weeklyGoal) || 5,
         avatarUrl: avatarUrl || '',
-        isDemo: false,
         createdAt: new Date().toISOString()
       };
       users.push(user);
@@ -222,47 +223,6 @@
       document.head.appendChild(s);
     });
     return gisLoadPromise;
-  }
-
-  function enterDemoMode(lang) {
-    const users = global.SB_STORAGE.getUsers();
-    let demo = users.find((u) => u.id === 'usr_demo');
-    if (!demo) {
-      demo = {
-        id: 'usr_demo',
-        name: lang === 'fr' ? 'Camille Demo' : 'Alex Demo',
-        email: 'demo@studybuddy.local',
-        salt: 'demo',
-        passwordHash: 'demo',
-        authProvider: 'demo',
-        role: 'student',
-        level: 'high',
-        weeklyGoal: 5,
-        avatarUrl: '',
-        isDemo: true,
-        createdAt: new Date().toISOString()
-      };
-      users.push(demo);
-      global.SB_STORAGE.saveUsers(users);
-    }
-
-    const ws = global.SB_STORAGE.getWorkspace(demo.id);
-    if (!ws.sessions.length && global.SB_ENGINE) {
-      const sample = global.SB_ENGINE.SAMPLES[lang === 'fr' ? 0 : 3];
-      ws.sessions.push(
-        global.SB_ENGINE.buildStudySession({
-          rawText: sample.body,
-          courseLang: sample.courseLang,
-          level: 'high',
-          titleOverride: sample.title
-        })
-      );
-      ws.weekly.count = 1;
-      global.SB_STORAGE.saveWorkspace(demo.id, ws);
-    }
-
-    global.SB_STORAGE.setActiveUserId(demo.id);
-    return demo;
   }
 
   function updateProfile(userId, patch) {
@@ -306,7 +266,6 @@
     signInWithGoogleProfile,
     decodeGoogleJwt,
     loadGoogleIdentity,
-    enterDemoMode,
     updateProfile,
     deleteUserById,
     logout

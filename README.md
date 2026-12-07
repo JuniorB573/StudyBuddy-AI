@@ -4,8 +4,8 @@ A clean, responsive, bilingual (**EN / FR**) front-end study assistant built aro
 
 ## Features
 
-- **Account Onboarding & Google Sign-In**: Sign up with email & password or **Continue with Google**, upload a profile photo, set your study level and weekly target, or test via an interactive demo account.
-- **Administrator Dashboard (`biahoujunior@gmail.com`)**: Automatically unlocks the Admin console when signing in with `biahoujunior@gmail.com`, offering platform metrics, registered user inspection/management, a global announcement banner, demo-mode toggle, full JSON backup export, and Google OAuth Client ID configuration.
+- **Account Onboarding & Google Sign-In**: Sign up with email & password or **Continue with Google**, upload a profile photo, and set your study level and weekly target.
+- **Administrator Dashboard (`biahoujunior@gmail.com`)**: Automatically unlocks the Admin console when signing in with `biahoujunior@gmail.com`, offering platform metrics, registered user inspection/management, a global announcement banner, full JSON backup export, and Google OAuth Client ID configuration.
 - **Voice Practice (Dictation & Listening)**:
   - **Speech-to-Text**: Dictate lesson notes or speak your recall answer aloud using your microphone (`SpeechRecognition` API).
   - **Text-to-Speech**: Listen to key takeaways, flashcards, and quiz questions aloud with adjustable playback speed (`0.85×`, `1.0×`, `1.2×`).

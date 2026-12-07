@@ -247,7 +247,6 @@
 
     $('#authSubmit').textContent = state.authMode === 'signup' ? copy.btnSignup : copy.btnSignin;
     $('#orDivider').textContent = copy.orDivider;
-    $('#demoBtn').textContent = copy.btnDemo;
     $('#authLocalNote').textContent = copy.authLocalNote;
     const pwInput = $('#authPassword');
     $('#pwToggle').textContent = pwInput.type === 'password' ? copy.showPw : copy.hidePw;
@@ -318,7 +317,6 @@
     $('#footerNote').textContent = copy.privacy;
 
     renderSamplePills();
-    updateDemoVisibility();
     if (state.user) {
       renderUserHeader();
       renderWorkspace();
@@ -326,11 +324,6 @@
   }
 
   /* ---------- Auth UI ---------- */
-  function updateDemoVisibility() {
-    const cfg = global.SB_STORAGE.getAdminConfig();
-    $('#demoBtn').classList.toggle('hidden', !cfg.allowDemo);
-  }
-
   function setAuthMode(mode) {
     state.authMode = mode;
     const isSignup = mode === 'signup';
@@ -477,7 +470,7 @@
     $('#userMenuWrap').classList.add('hidden');
     $('#userDropdown').classList.add('hidden');
     $('#authScreen').classList.remove('hidden');
-    const users = global.SB_STORAGE.getUsers().filter((u) => !u.isDemo);
+    const users = global.SB_STORAGE.getUsers();
     setAuthMode(users.length ? 'signin' : 'signup');
   }
 
@@ -746,7 +739,6 @@
       `<input id="admAnnouncement" type="text" value="${escapeHtml(cfg.announcement)}" placeholder="${escapeHtml(copy.adminAnnouncementPh)}"></div>` +
       `<div class="field"><label for="admGoogleId">${escapeHtml(copy.adminGoogleIdLabel)}</label>` +
       `<input id="admGoogleId" type="text" value="${escapeHtml(cfg.googleClientId)}" placeholder="${escapeHtml(copy.adminGoogleIdPh)}"></div>` +
-      `<label class="checkbox-row"><input type="checkbox" id="admAllowDemo" ${cfg.allowDemo ? 'checked' : ''}><span>${escapeHtml(copy.adminAllowDemoLabel)}</span></label>` +
       `<button type="submit" class="primary">${escapeHtml(copy.adminSaveSettings)}</button>` +
       `</form>` +
       `</div>` +
@@ -805,11 +797,9 @@
       e.preventDefault();
       global.SB_STORAGE.saveAdminConfig({
         announcement: $('#admAnnouncement').value,
-        googleClientId: $('#admGoogleId').value,
-        allowDemo: $('#admAllowDemo').checked
+        googleClientId: $('#admGoogleId').value
       });
       renderAnnouncement();
-      updateDemoVisibility();
       showToast(copy.adminSettingsSaved);
     };
 
@@ -1527,16 +1517,6 @@
         }
         enterApp(res.user);
       }
-    };
-
-    $('#demoBtn').onclick = () => {
-      const cfg = global.SB_STORAGE.getAdminConfig();
-      if (!cfg.allowDemo) {
-        showToast(t().errDemoDisabled);
-        return;
-      }
-      const demo = global.SB_AUTH.enterDemoMode(state.lang);
-      enterApp(demo);
     };
 
     // User dropdown menu

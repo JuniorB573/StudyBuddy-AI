@@ -83,22 +83,19 @@
   function getAdminConfig() {
     const def = {
       announcement: '',
-      googleClientId: '',
-      allowDemo: true
+      googleClientId: ''
     };
     const data = readJSON(KEYS.ADMIN_CONFIG, def);
     return {
       announcement: typeof data.announcement === 'string' ? data.announcement : '',
-      googleClientId: typeof data.googleClientId === 'string' ? data.googleClientId : '',
-      allowDemo: data.allowDemo !== false
+      googleClientId: typeof data.googleClientId === 'string' ? data.googleClientId : ''
     };
   }
 
   function saveAdminConfig(cfg) {
     return writeJSON(KEYS.ADMIN_CONFIG, {
       announcement: String(cfg.announcement || '').trim(),
-      googleClientId: String(cfg.googleClientId || '').trim(),
-      allowDemo: cfg.allowDemo !== false
+      googleClientId: String(cfg.googleClientId || '').trim()
     });
   }
 

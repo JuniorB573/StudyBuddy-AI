@@ -6,6 +6,7 @@
     ACTIVE_USER: 'sb_active_user_v1',
     LANG: 'sb_ui_lang_v1',
     ADMIN_CONFIG: 'sb_admin_config_v1',
+    AI_CONFIG: 'sb_ai_config_v1',
     WORKSPACE_PREFIX: 'sb_workspace_v1_'
   };
 
@@ -82,25 +83,63 @@
 
   const DEFAULT_GOOGLE_CLIENT_ID =
     '748508973973-qnbq8u0s92rsa98fv4vkparfank9hu18.apps.googleusercontent.com';
+  const DEFAULT_WORKER_URL = '';
 
   function getAdminConfig() {
     const def = {
       announcement: '',
-      googleClientId: DEFAULT_GOOGLE_CLIENT_ID
+      googleClientId: DEFAULT_GOOGLE_CLIENT_ID,
+      workerUrl: DEFAULT_WORKER_URL
     };
     const data = readJSON(KEYS.ADMIN_CONFIG, def);
     const storedClientId =
       typeof data.googleClientId === 'string' ? data.googleClientId.trim() : '';
+    const storedWorkerUrl =
+      typeof data.workerUrl === 'string' ? data.workerUrl.trim() : '';
     return {
       announcement: typeof data.announcement === 'string' ? data.announcement : '',
-      googleClientId: storedClientId || DEFAULT_GOOGLE_CLIENT_ID
+      googleClientId: storedClientId || DEFAULT_GOOGLE_CLIENT_ID,
+      workerUrl: storedWorkerUrl || DEFAULT_WORKER_URL
     };
   }
 
   function saveAdminConfig(cfg) {
     return writeJSON(KEYS.ADMIN_CONFIG, {
       announcement: String(cfg.announcement || '').trim(),
-      googleClientId: String(cfg.googleClientId || '').trim()
+      googleClientId: String(cfg.googleClientId || '').trim(),
+      workerUrl: String(cfg.workerUrl || '').trim()
+    });
+  }
+
+  function getAiConfig() {
+    const adminCfg = getAdminConfig();
+    const def = {
+      workerUrl: adminCfg.workerUrl || DEFAULT_WORKER_URL,
+      provider: 'gemini',
+      apiKey: '',
+      model: 'gemini-2.5-flash',
+      baseUrl: ''
+    };
+    const data = readJSON(KEYS.AI_CONFIG, def);
+    const userWorker = typeof data.workerUrl === 'string' ? data.workerUrl.trim() : '';
+    return {
+      workerUrl: userWorker || adminCfg.workerUrl || DEFAULT_WORKER_URL,
+      provider: data.provider === 'openai' ? 'openai' : 'gemini',
+      apiKey: typeof data.apiKey === 'string' ? data.apiKey.trim() : '',
+      model: typeof data.model === 'string' && data.model.trim()
+        ? data.model.trim()
+        : (data.provider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash'),
+      baseUrl: typeof data.baseUrl === 'string' ? data.baseUrl.trim() : ''
+    };
+  }
+
+  function saveAiConfig(cfg) {
+    return writeJSON(KEYS.AI_CONFIG, {
+      workerUrl: String(cfg.workerUrl || '').trim(),
+      provider: cfg.provider === 'openai' ? 'openai' : 'gemini',
+      apiKey: String(cfg.apiKey || '').trim(),
+      model: String(cfg.model || '').trim(),
+      baseUrl: String(cfg.baseUrl || '').trim()
     });
   }
 
@@ -144,6 +183,8 @@
     setActiveUserId,
     getAdminConfig,
     saveAdminConfig,
+    getAiConfig,
+    saveAiConfig,
     getWorkspace,
     saveWorkspace,
     deleteWorkspace

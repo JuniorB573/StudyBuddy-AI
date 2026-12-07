@@ -1,0 +1,7 @@
+name = "studybuddy-ai-worker"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://studybuddy-ai-seven-alpha.vercel.app"
+GEMINI_MODEL = "gemini-2.5-flash"

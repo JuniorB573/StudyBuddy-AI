@@ -44,6 +44,7 @@
               <span id="dropdownEmail">user@example.com</span>
             </div>
             <button type="button" id="menuProfileBtn" role="menuitem">⚙ Profile &amp; photo</button>
+            <button type="button" id="menuAiBtn" role="menuitem">✨ AI &amp; Worker</button>
             <button type="button" id="menuAdminBtn" class="hidden" role="menuitem">🛡 Admin dashboard</button>
             <button type="button" id="menuExportBtn" role="menuitem">↓ Export study data</button>
             <button type="button" id="menuSignoutBtn" class="danger" role="menuitem">↪ Sign out</button>
@@ -248,17 +249,26 @@
               </div>
             </div>
 
-            <div id="pdfPane" class="upload-row hidden">
-              <div class="upload-icon">⇧</div>
-              <div class="upload-meta">
-                <strong id="fileTitle">Drop your PDF, TXT, or MD file here</strong>
-                <p id="pdfHint">PDF, TXT, or MD up to 20 MB · Text is extracted directly in your browser</p>
+            <div id="pdfPane" class="pdf-pane hidden">
+              <div id="pdfDropZone" class="upload-row">
+                <div class="upload-icon">⇧</div>
+                <div class="upload-meta">
+                  <strong id="fileTitle">Drop your PDF, TXT, or MD file here</strong>
+                  <p id="pdfHint">PDF, TXT, or MD up to 20 MB · Text &amp; scanned PDFs (OCR) supported</p>
+                </div>
+                <div class="upload-actions">
+                  <button type="button" class="upload-action hidden" id="clearFile">Remove</button>
+                  <button type="button" class="upload-action" id="chooseFile">Browse</button>
+                </div>
+                <input class="file-input" type="file" id="fileInput" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown">
               </div>
-              <div class="upload-actions">
-                <button type="button" class="upload-action hidden" id="clearFile">Remove</button>
-                <button type="button" class="upload-action" id="chooseFile">Browse</button>
+              <div class="pdf-range-row">
+                <span id="pdfPagesLabel">PDF pages:</span>
+                <input type="number" id="pdfStartPage" min="1" value="1" aria-label="Start page">
+                <span id="pdfPagesTo">to</span>
+                <input type="number" id="pdfEndPage" min="1" value="4" aria-label="End page">
+                <span id="pdfPageTotal" class="pdf-page-total"></span>
               </div>
-              <input class="file-input" type="file" id="fileInput" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown">
             </div>
 
             <div id="photoPane" class="photo-pane hidden">
@@ -301,6 +311,7 @@
                     <option value="university">University</option>
                   </select>
                 </label>
+                <button type="button" class="ai-status-btn" id="aiConfigBtn">⚙ AI API key</button>
               </div>
               <button type="button" class="primary" id="generate">✨ Create my study set</button>
             </div>
@@ -360,10 +371,15 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal">
+    <div class="modal" id="modalCard">
       <div class="modal-head">
-        <h2 id="modalTitle">Study set</h2>
-        <button type="button" class="close" id="closeModal" aria-label="Close">×</button>
+        <div class="modal-title-group">
+          <h2 id="modalTitle">Study set</h2>
+          <div id="modalMetaBadges" class="modal-meta-badges"></div>
+        </div>
+        <div id="modalHeaderActions" class="modal-header-actions">
+          <button type="button" class="close" id="closeModal" aria-label="Close">×</button>
+        </div>
       </div>
       <div class="modal-body" id="modalBody"></div>
     </div>

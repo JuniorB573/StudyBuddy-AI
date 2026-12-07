@@ -3,64 +3,52 @@
 **Live site:** https://studybuddy-ai-seven-alpha.vercel.app/  
 **GitHub repository:** https://github.com/JuniorB573/StudyBuddy-AI
 
-A clean, responsive, bilingual (**EN / FR**) front-end study assistant built around an **active recall-first** workflow, featuring user authentication (Email + Password & Google Sign-In), an Administrator Dashboard, voice dictation & audio playback, and course photo integration.
+A clean, responsive, bilingual (**EN / FR**) front-end study assistant built around an **active recall-first** workflow, featuring user authentication (Email + Password & Google Sign-In), an Administrator Dashboard, voice dictation & audio playback, scanned-PDF & image OCR, a Cloudflare Worker AI backend proxy, and a full-space Study Studio.
 
 ## Features
 
 - **Account Onboarding & Google Sign-In**: Sign up with email & password or **Continue with Google**, upload a profile photo, and set your study level and weekly target.
-- **Administrator Dashboard (`biahoujunior@gmail.com`)**: Automatically unlocks the Admin console when signing in with `biahoujunior@gmail.com`, offering platform metrics, registered user inspection/management, a global announcement banner, full JSON backup export, and Google OAuth Client ID configuration.
-- **Voice Practice (Dictation & Listening)**:
-  - **Speech-to-Text**: Dictate lesson notes or speak your recall answer aloud using your microphone (`SpeechRecognition` API).
-  - **Text-to-Speech**: Listen to key takeaways, flashcards, and quiz questions aloud with adjustable playback speed (`0.85×`, `1.0×`, `1.2×`).
-- **Course Photos & OCR**: Attach up to 6 photos per lesson (drag-and-drop, file picker, or `Ctrl+V` screenshot paste), preview them in a lightbox gallery, and extract text via in-browser OCR (Tesseract.js).
-- **Recall-First Learning Loop**: Test what you remember before re-reading, inspect missed concepts with direct course excerpts, practice interactive flashcards, and take shuffled multiple-choice quizzes.
+- **Real AI Engine via Cloudflare Worker (`cloudflare-worker/worker.js`)**: Keeps your Gemini or OpenAI/Groq API key strictly secret on Cloudflare's edge while generating deep, level-adapted (`Middle school` / `High school` / `University`) overviews, concept definitions, flashcards, and 4-choice quizzes with explanations. Also supports an optional direct browser API key or the built-in local fallback engine.
+- **Full-Space Study Studio & Export**: Spacious study workspace with fullscreen mode, Markdown (`.md`) export, print/PDF export, structured key-concept cards, a grid/focus flashcard trainer, and exam-style quizzes.
+- **Scanned PDF (Beamer / Images) & Photo OCR**: Extracts selectable text from PDFs, automatically falls back to page-by-page OCR on scanned PDFs with selectable page ranges, and supports up to 6 course photos per lesson (drag-and-drop or `Ctrl+V`).
+- **Voice Practice (Dictation & Listening)**: Dictate notes or speak recall answers aloud (`SpeechRecognition`), and listen to summaries, flashcards, and quiz questions at `0.85×`, `1.0×`, or `1.2×`.
+- **Administrator Dashboard (`biahoujunior@gmail.com`)**: Automatically unlocks when signing in with `biahoujunior@gmail.com` for user management, global announcements, Worker/OAuth config, and full JSON backup export.
 
 ## Project Structure
 
 ```text
 StudyBuddy-AI/
 ├── assets/
-│   └── favicon.svg       # Brand icon
+│   └── favicon.svg
+├── cloudflare-worker/
+│   ├── worker.js         # Edge AI proxy for Gemini / OpenAI-compatible APIs
+│   └── wrangler.toml     # Cloudflare Worker configuration
 ├── css/
-│   └── styles.css        # Design tokens, auth screen, workspace, voice/photo & admin UI
+│   └── styles.css
 ├── js/
 │   ├── i18n.js           # EN / FR translations and locale helpers
-│   ├── storage.js        # Per-user & admin config localStorage persistence layer
-│   ├── voice.js          # Web Speech API wrapper (TTS playback & STT dictation)
-│   ├── study-engine.js   # Study set generator, recall scorer, PDF/TXT & image OCR extractor
+│   ├── storage.js        # Per-user, admin, and AI config localStorage layer
+│   ├── voice.js          # Web Speech API (TTS playback & STT dictation)
+│   ├── study-engine.js   # Worker/AI client, smarter fallback, PDF & OCR extractor
 │   ├── auth.js           # Email/password auth, Google Sign-In, avatar compression, admin role
-│   └── app.js            # Main UI controller, admin dashboard, and event wiring
+│   └── app.js            # Main UI controller, Study Studio, and Admin dashboard
 ├── .gitignore
-├── index.html            # Application entry point
-├── LICENSE               # MIT License
+├── index.html
+├── LICENSE
 ├── README.md
-└── vercel.json           # Static deployment headers
+└── vercel.json
 ```
 
-## Run Locally
+## Deploy the Cloudflare Worker (Keep Your API Key Secret)
 
-Open `index.html` directly in your browser, or serve the folder locally:
+1. Go to **Cloudflare Dashboard → Workers & Pages → Create → Create Worker** (name it e.g. `studybuddy-ai-worker`).
+2. Paste the contents of [`cloudflare-worker/worker.js`](cloudflare-worker/worker.js) and click **Deploy**.
+3. Open **Settings → Variables and Secrets** and add:
+   - **Secret**: `GEMINI_API_KEY` = your Google AI Studio key *(or `OPENAI_API_KEY`)*
+   - **Variable** *(optional)*: `ALLOWED_ORIGIN` = `https://studybuddy-ai-seven-alpha.vercel.app`
+4. Copy your Worker URL (e.g. `https://studybuddy-ai-worker.<your-subdomain>.workers.dev`) and paste it into **AI & Worker** (or **Admin dashboard → Default Cloudflare Worker AI URL**) in StudyBuddy AI.
 
-```bash
-npx serve .
-```
+## Deploy Front-End to Vercel
 
-There is no build step or package installation required.
-
-## Deploy to GitHub & Vercel
-
-1. Push this repository to GitHub:
-   ```bash
-   git remote add origin https://github.com/<your-username>/StudyBuddy-AI.git
-   git branch -M main
-   git push -u origin main
-   ```
-2. In **Vercel**, click **Add New → Project** and import your GitHub repository.
-3. Choose **Other** as the framework preset, leave the build command empty, set the output directory to `.`, and click **Deploy**.
-4. *(Optional)* To enable live Google OAuth sign-in on your Vercel domain, create a Web OAuth Client ID in Google Cloud Console, add your Vercel URL to Authorized JavaScript origins, sign in as `biahoujunior@gmail.com`, and paste the Client ID inside **Admin dashboard → Platform settings**.
-
-## Scope & Notes
-
-- User accounts, study sets, photos, quiz scores, and scheduled reviews are stored locally in the browser (`localStorage`).
-- Voice dictation relies on browser `SpeechRecognition` support (Chrome / Edge).
-- Study set generation uses client-side text analysis so the app runs cleanly without a backend server.
+1. Import `JuniorB573/StudyBuddy-AI` in **Vercel**.
+2. Choose **Other** as the framework preset, leave build command empty, set root/output directory to `.`, and click **Deploy**.

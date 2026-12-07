@@ -7,55 +7,76 @@
       lang: 'fr',
       courseLang: 'Français',
       title: 'La photosynthèse',
-      body: 'La photosynthèse est le processus par lequel les plantes vertes convertissent l’énergie lumineuse en énergie chimique. Elle se déroule principalement dans les chloroplastes, grâce à la chlorophylle. La plante absorbe du dioxyde de carbone et de l’eau, puis produit du glucose et libère de l’oxygène. L’équation simplifiée est : 6 CO₂ + 6 H₂O + lumière → C₆H₁₂O₆ + 6 O₂. Ce mécanisme est essentiel à la vie sur Terre car il fournit de l’oxygène et constitue la base des chaînes alimentaires.'
+      body: 'La photosynthèse est le processus biochimique par lequel les plantes vertes convertissent l’énergie lumineuse en énergie chimique. Elle se déroule principalement dans les chloroplastes grâce à la chlorophylle. La plante absorbe du dioxyde de carbone et de l’eau, puis synthétise du glucose et libère du dioxygène. L’équation bilan s’écrit : 6 CO₂ + 6 H₂O + lumière → C₆H₁₂O₆ + 6 O₂. Ce mécanisme soutient la vie sur Terre en produisant l’oxygène atmosphérique et en formant la base des réseaux trophiques.'
     },
     {
       id: 'revolution_fr',
       lang: 'fr',
       courseLang: 'Français',
       title: 'La Révolution française',
-      body: 'La Révolution française commence en 1789 dans un contexte de crise financière et d’inégalités entre les ordres. La prise de la Bastille, le 14 juillet, devient un symbole de la fin de l’absolutisme. La Déclaration des droits de l’homme et du citoyen affirme la liberté et l’égalité. En 1792, la monarchie est abolie et la République proclamée. Cette période transforme durablement les institutions françaises et inspire les mouvements démocratiques en Europe.'
+      body: 'La Révolution française débute en 1789 dans un contexte de crise financière et d’inégalités entre les trois ordres. La prise de la Bastille, le 14 juillet, symbolise la chute de l’absolutisme royal. La Déclaration des droits de l’homme et du citoyen proclame la souveraineté nationale, la liberté et l’égalité devant la loi. En 1792, la monarchie est abolie et la Première République est instaurée. Cette rupture transforme durablement les institutions politiques en Europe.'
     },
     {
       id: 'affine_fr',
       lang: 'fr',
       courseLang: 'Français',
       title: 'Les fonctions affines',
-      body: 'Une fonction affine s’écrit f(x) = ax + b, où a est le coefficient directeur et b l’ordonnée à l’origine. Sa représentation graphique est une droite. Le signe de a détermine le sens de variation : si a est positif, la fonction est croissante ; s’il est négatif, elle est décroissante. Pour trouver l’image d’un nombre, on remplace x par sa valeur. Pour déterminer l’antécédent d’un nombre y, on résout l’équation ax + b = y.'
+      body: 'Une fonction affine est définie sur ℝ par f(x) = ax + b, où a désigne le coefficient directeur et b l’ordonnée à l’origine. Sa représentation graphique est une droite qui coupe l’axe des ordonnées au point (0, b). Le signe du coefficient directeur détermine le sens de variation : la fonction est croissante si a > 0, décroissante si a < 0, et constante si a = 0. Pour déterminer l’antécédent d’un réel y, on résout l’équation ax + b = y.'
     },
     {
       id: 'photosynthesis_en',
       lang: 'en',
       courseLang: 'English',
       title: 'Photosynthesis',
-      body: 'Photosynthesis is the biological process by which green plants convert light energy into chemical energy. It takes place inside chloroplasts using the pigment chlorophyll. Plants absorb carbon dioxide and water to produce glucose and release oxygen as a byproduct. The balanced equation is 6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂. This mechanism sustains life on Earth by supplying atmospheric oxygen and forming the foundation of food webs.'
+      body: 'Photosynthesis is the biochemical process by which green plants convert light energy into chemical energy. It occurs inside chloroplasts using the pigment chlorophyll. Plants absorb carbon dioxide and water to synthesize glucose and release oxygen as a byproduct. The balanced equation is 6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂. This mechanism sustains life on Earth by supplying atmospheric oxygen and forming the foundation of food webs.'
     },
     {
       id: 'cell_en',
       lang: 'en',
       courseLang: 'English',
       title: 'Cellular Respiration',
-      body: 'Cellular respiration is the metabolic pathway that breaks down glucose to generate adenosine triphosphate (ATP), the energy currency of cells. Glycolysis occurs in the cytoplasm and splits glucose into pyruvate. Inside the mitochondria, the Krebs cycle and oxidative phosphorylation produce the majority of ATP molecules. Oxygen acts as the final electron acceptor in aerobic respiration, forming water and releasing carbon dioxide.'
+      body: 'Cellular respiration is the metabolic pathway that oxidizes glucose to produce adenosine triphosphate (ATP), the primary energy carrier in cells. Glycolysis takes place in the cytoplasm and breaks glucose into pyruvate. Inside the mitochondria, the citric acid cycle and oxidative phosphorylation generate most ATP molecules. Oxygen serves as the final electron acceptor in aerobic respiration, producing water and carbon dioxide.'
     },
     {
       id: 'linear_en',
       lang: 'en',
       courseLang: 'English',
       title: 'Linear Functions',
-      body: 'A linear function follows the equation f(x) = mx + b, where m represents the slope and b denotes the y-intercept. Its graph always forms a straight line on the Cartesian plane. When the slope m is positive, the function increases from left to right; when m is negative, it decreases. To compute the output for a given input, substitute x directly into the formula, and to find the x-intercept set f(x) equal to zero.'
+      body: 'A linear function follows the equation f(x) = mx + b, where m represents the slope and b denotes the y-intercept. Its graph forms a straight line on the Cartesian plane passing through (0, b). When the slope m is positive, the function increases; when m is negative, it decreases. To calculate the x-intercept, set f(x) equal to zero and solve mx + b = 0.'
     }
   ];
 
+  // Structural, generic & instructional words that should never become flashcards or quiz concepts
   const STOPWORDS = new Set([
-    'processus', 'plusieurs', 'permettent', 'egalement', 'principalement', 'comme', 'entre',
-    'dans', 'avec', 'pour', 'cette', 'celui', 'celle', 'leurs', 'notre', 'votre', 'lorsque',
-    'pendant', 'apres', 'avant', 'toujours', 'souvent', 'beaucoup', 'peuvent', 'faire',
-    'devient', 'affirme', 'constitue', 'transforme', 'inspire', 'determine', 'remplace',
-    'resout', 'nombre', 'periode', 'contexte', 'exemple', 'autres', 'toutes', 'chaque',
-    'process', 'because', 'through', 'between', 'during', 'before', 'after', 'always',
-    'usually', 'several', 'another', 'without', 'inside', 'outside', 'around', 'which',
-    'where', 'while', 'their', 'these', 'those', 'there', 'about', 'using', 'occurs',
-    'follows', 'represents', 'denotes', 'forms', 'acting', 'called', 'being', 'having'
+    // French structural / filler
+    'exercice', 'exercices', 'chapitre', 'chapitres', 'section', 'sections', 'partie', 'parties',
+    'paragraphe', 'exemple', 'exemples', 'remarque', 'remarques', 'figure', 'figures', 'tableau',
+    'tableaux', 'question', 'questions', 'reponse', 'reponses', 'solution', 'solutions', 'corrige',
+    'corriges', 'probleme', 'problemes', 'application', 'applications', 'activite', 'activites',
+    'definition', 'definitions', 'theoreme', 'theoremes', 'propriete', 'proprietes', 'demonstration',
+    'preuve', 'introduction', 'conclusion', 'sommaire', 'universite', 'lycee', 'college', 'suivant',
+    'suivante', 'precedent', 'precedente', 'donnee', 'donnees', 'resultat', 'resultats', 'methode',
+    'methodes', 'document', 'documents', 'cours', 'lecon', 'fiche', 'resume', 'objectif', 'objectifs',
+    'processus', 'plusieurs', 'permettent', 'egalement', 'principalement', 'comme', 'entre', 'dans',
+    'avec', 'pour', 'cette', 'celui', 'celle', 'leurs', 'notre', 'votre', 'lorsque', 'pendant',
+    'apres', 'avant', 'toujours', 'souvent', 'beaucoup', 'peuvent', 'faire', 'devient', 'affirme',
+    'constitue', 'transforme', 'inspire', 'determine', 'remplace', 'resout', 'nombre', 'nombres',
+    'periode', 'contexte', 'autres', 'toutes', 'chaque', 'niveau', 'etudiant', 'etudiants', 'eleve',
+    'eleves', 'professeur', 'enonce', 'consigne', 'consignes', 'numero', 'schema', 'schemas',
+    'calculer', 'montrer', 'deduire', 'verifier', 'determiner', 'justifier', 'expliquer', 'trouver',
+    'utiliser', 'ecrire', 'comparer', 'analyser', 'etudier', 'completer', 'tracer', 'construire',
+    // English structural / filler
+    'exercise', 'exercises', 'chapter', 'chapters', 'section', 'sections', 'example', 'examples',
+    'remark', 'remarks', 'figure', 'figures', 'table', 'tables', 'question', 'questions', 'answer',
+    'answers', 'solution', 'solutions', 'problem', 'problems', 'activity', 'activities', 'definition',
+    'definitions', 'theorem', 'theorems', 'property', 'properties', 'proof', 'introduction', 'conclusion',
+    'summary', 'university', 'college', 'school', 'following', 'previous', 'given', 'result', 'results',
+    'method', 'methods', 'document', 'documents', 'lesson', 'course', 'objective', 'objectives',
+    'process', 'because', 'through', 'between', 'during', 'before', 'after', 'always', 'usually',
+    'several', 'another', 'without', 'inside', 'outside', 'around', 'which', 'where', 'while',
+    'their', 'these', 'those', 'there', 'about', 'using', 'occurs', 'follows', 'represents',
+    'denotes', 'forms', 'acting', 'called', 'being', 'having', 'calculate', 'explain', 'determine',
+    'justify', 'verify', 'compare', 'analyze', 'complete', 'student', 'students', 'teacher'
   ]);
 
   function normalizeForRecall(str) {
@@ -70,32 +91,81 @@
       .replace(/\s+/g, ' ')
       .split(/(?<=[.!?])\s+/)
       .map((s) => s.trim())
-      .filter((s) => s.length > 24);
+      .filter((s) => s.length > 26);
   }
 
   function extractTitle(text, courseLang) {
-    const firstLine = String(text || '').trim().split(/\r?\n/)[0] || '';
-    if (firstLine.length >= 4 && firstLine.length <= 54 && !/[.!?]$/.test(firstLine)) {
-      return firstLine;
+    const lines = String(text || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    for (const line of lines.slice(0, 4)) {
+      const clean = line.replace(/^(chapitre|chapter|leçon|lesson|cours|section)\s*\d*[:.\-–—\s]*/i, '').trim();
+      const norm = normalizeForRecall(clean);
+      if (clean.length >= 4 && clean.length <= 64 && !/[.!?]$/.test(clean) && !STOPWORDS.has(norm)) {
+        return clean;
+      }
     }
     const match = String(text || '').match(/[A-ZÀ-ÖØ-Þ][\p{L}]+(?:\s+[\p{L}'’-]+){0,3}/u);
-    if (match && match[0].length >= 4) return match[0];
-    return courseLang === 'Français' ? 'Notes de cours' : 'Lesson Notes';
+    if (match && match[0].length >= 4 && !STOPWORDS.has(normalizeForRecall(match[0]))) {
+      return match[0];
+    }
+    return courseLang === 'Français' ? 'Synthèse de cours' : 'Study Notes';
   }
 
-  function extractKeywords(text, limit = 6) {
-    const words = String(text || '').match(/[\p{L}]{6,}/gu) || [];
+  function extractDefinitionConcepts(text, sentences, limit = 6) {
+    const concepts = [];
     const seen = new Set();
-    const out = [];
 
+    // 1. Prioritize explicit definitions ("X est ...", "X désigne ...", "X is ...")
+    const defPatterns = [
+      /\b([\p{L}][\p{L}\s'’-]{2,28})\s+(?:est un|est une|est le|est la|est l'|désigne|correspond à|représente|permet de)\b/giu,
+      /\b([A-Z][\p{L}\s'’-]{2,28})\s+(?:is a|is an|is the|refers to|denotes|means)\b/gu
+    ];
+
+    for (const s of sentences) {
+      for (const re of defPatterns) {
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(s)) !== null) {
+          const cand = m[1].trim().replace(/^(le|la|les|un|une|des|the|a|an)\s+/i, '').trim();
+          const norm = normalizeForRecall(cand);
+          if (cand.length >= 4 && !STOPWORDS.has(norm) && !seen.has(norm)) {
+            seen.add(norm);
+            concepts.push({ term: cand, definition: s });
+            if (concepts.length >= limit) return concepts;
+          }
+        }
+      }
+    }
+
+    // 2. Frequency-ranked domain words (excluding stopwords)
+    const freq = new Map();
+    const originalForm = new Map();
+    const words = String(text || '').match(/[\p{L}]{5,}/gu) || [];
     for (const w of words) {
       const norm = normalizeForRecall(w);
-      if (STOPWORDS.has(norm) || seen.has(norm)) continue;
-      seen.add(norm);
-      out.push(w);
-      if (out.length >= limit) break;
+      if (STOPWORDS.has(norm)) continue;
+      freq.set(norm, (freq.get(norm) || 0) + 1);
+      if (!originalForm.has(norm)) originalForm.set(norm, w);
     }
-    return out;
+
+    const ranked = Array.from(freq.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([norm]) => originalForm.get(norm));
+
+    for (const term of ranked) {
+      const norm = normalizeForRecall(term);
+      if (seen.has(norm)) continue;
+      const defSentence =
+        sentences.find((s) => normalizeForRecall(s).includes(norm)) || sentences[0] || '';
+      if (!defSentence) continue;
+      seen.add(norm);
+      concepts.push({ term, definition: defSentence });
+      if (concepts.length >= limit) break;
+    }
+
+    return concepts;
   }
 
   function shuffleWithAnswer(options, correctValue) {
@@ -110,6 +180,22 @@
     };
   }
 
+  function levelGuidance(level, isEn) {
+    if (level === 'middle') {
+      return isEn
+        ? 'Middle school level: use clear, accessible language, concrete examples, and step-by-step explanations.'
+        : 'Niveau Collège : utilise un langage simple et clair, des exemples concrets et des explications étape par étape.';
+    }
+    if (level === 'university') {
+      return isEn
+        ? 'University level: emphasize rigorous definitions, mechanisms, precision, analytical depth, and edge cases.'
+        : 'Niveau Université : privilégie des définitions rigoureuses, les mécanismes précis, l’analyse approfondie et les nuances.';
+    }
+    return isEn
+      ? 'High school level: focus on structured definitions, key formulas/arguments, and exam readiness.'
+      : 'Niveau Lycée : structure les définitions clés, les méthodes, formules ou arguments essentiels pour les contrôles et le bac.';
+  }
+
   function buildStudySession({ rawText, courseLang, level, titleOverride, photos }) {
     const cleanText = String(rawText || '').trim();
     let sentences = splitSentences(cleanText);
@@ -117,99 +203,112 @@
 
     const isEn = courseLang === 'English';
     const title = titleOverride || extractTitle(cleanText, courseLang);
-    const keywords = extractKeywords(cleanText, 6);
+    const keyConcepts = extractDefinitionConcepts(cleanText, sentences, 6);
+    const summaryPoints = sentences.slice(0, 5);
+    const overview = sentences.slice(0, 2).join(' ');
 
-    const cards = (keywords.length ? keywords : [title]).slice(0, 5).map((term, i) => {
-      const matchingSentence =
-        sentences.find((s) => normalizeForRecall(s).includes(normalizeForRecall(term))) ||
-        sentences[i % sentences.length];
-      return {
-        term,
-        q: isEn
-          ? `What is the role or definition of “${term}” in this lesson?`
-          : `Quel est le rôle ou la définition de « ${term} » dans ce cours ?`,
-        a: matchingSentence,
-        mastered: false
-      };
-    });
+    const cards = (keyConcepts.length ? keyConcepts : [{ term: title, definition: sentences[0] }])
+      .slice(0, 6)
+      .map((item) => {
+        let q;
+        if (level === 'middle') {
+          q = isEn
+            ? `In simple terms, what does “${item.term}” mean in this lesson?`
+            : `En termes simples, à quoi correspond « ${item.term} » dans ce cours ?`;
+        } else if (level === 'university') {
+          q = isEn
+            ? `Give the precise definition or mechanism associated with “${item.term}”.`
+            : `Donne la définition précise ou le mécanisme associé à « ${item.term} ».`;
+        } else {
+          q = isEn
+            ? `What is the role and key definition of “${item.term}” to remember for the exam?`
+            : `Quel est le rôle et la définition clé de « ${item.term} » à retenir ?`;
+        }
+        return {
+          term: item.term,
+          q,
+          a: item.definition,
+          mastered: false
+        };
+      });
 
-    const summaryPoints = sentences.slice(0, 4);
-
+    const quiz = [];
     const q1Correct = sentences[0];
     const q1 = shuffleWithAnswer(
-      isEn
-        ? [
-            q1Correct,
-            'This chapter argues that the main mechanisms are unrelated to one another.',
-            'None of the described processes affect the final outcome.'
-          ]
-        : [
-            q1Correct,
-            'Ce chapitre montre que les mécanismes présentés sont totalement indépendants.',
-            'Aucun des phénomènes décrits n’a d’effet sur le résultat final.'
-          ],
+      [
+        q1Correct,
+        isEn
+          ? 'The lesson states that all described phenomena occur independently with no cause-and-effect link.'
+          : 'Le cours explique que les phénomènes décrits sont totalement indépendants sans lien de cause à effet.',
+        isEn
+          ? 'None of the concepts introduced here have practical or scientific applications.'
+          : 'Aucune des notions présentées n’a d’application scientifique ou pratique.',
+        isEn
+          ? 'The opening section only lists historical anecdotes unrelated to the topic.'
+          : 'Le début du chapitre ne présente que des anecdotes sans rapport avec la notion étudiée.'
+      ],
       q1Correct
     );
+    quiz.push({
+      q: isEn
+        ? 'Which statement accurately summarizes the core idea of this lesson?'
+        : 'Quelle affirmation résume fidèlement l’idée centrale de ce cours ?',
+      opts: q1.opts,
+      correct: q1.correct,
+      explanation: q1Correct,
+      sourceQuote: q1Correct
+    });
 
-    const q2Term = keywords[1] || keywords[0] || title;
-    const q2Correct = q2Term;
-    const q2 = shuffleWithAnswer(
-      isEn
-        ? [
-            q2Correct,
-            'Quantum entanglement in deep-sea volcanoes',
-            'Medieval maritime taxation systems'
-          ]
-        : [
-            q2Correct,
-            'L’intrication quantique dans les volcans sous-marins',
-            'La fiscalité maritime au Moyen Âge'
-          ],
-      q2Correct
-    );
-
-    const q3Correct = sentences[Math.min(1, sentences.length - 1)];
-    const q3 = shuffleWithAnswer(
-      isEn
-        ? [
-            q3Correct,
-            'The lesson explicitly states the opposite conclusion.',
-            'This section contains only biographical anecdotes without definitions.'
-          ]
-        : [
-            q3Correct,
-            'Le cours affirme exactement la conclusion inverse.',
-            'Ce passage ne contient que des anecdotes sans notion clé.'
-          ],
-      q3Correct
-    );
-
-    const quiz = [
-      {
+    if (keyConcepts.length >= 1) {
+      const c0 = keyConcepts[0];
+      const otherTerms = keyConcepts
+        .slice(1, 4)
+        .map((c) => c.term)
+        .filter((t) => t !== c0.term);
+      const distractors = [
+        otherTerms[0] || (isEn ? 'Unrelated side note' : 'Une notion hors-sujet'),
+        otherTerms[1] || (isEn ? 'Random numerical constant' : 'Une constante numérique arbitraire'),
+        isEn ? 'Opposite mechanism not found in this chapter' : 'Un mécanisme inverse absent du chapitre'
+      ];
+      const q2 = shuffleWithAnswer([c0.term, ...distractors], c0.term);
+      quiz.push({
         q: isEn
-          ? 'Which statement accurately reflects the opening idea of this lesson?'
-          : 'Quelle affirmation résume fidèlement l’idée principale de ce cours ?',
-        opts: q1.opts,
-        correct: q1.correct,
-        sourceIndex: 0
-      },
-      {
-        q: isEn
-          ? 'Which concept is explicitly covered in your notes?'
-          : 'Quelle notion est explicitement abordée dans ton cours ?',
+          ? `Which concept corresponds to this description: “${c0.definition}”?`
+          : `Quelle notion correspond à cette explication : « ${c0.definition} » ?`,
         opts: q2.opts,
         correct: q2.correct,
-        sourceIndex: Math.min(1, sentences.length - 1)
-      },
-      {
+        explanation: c0.definition,
+        sourceQuote: c0.definition
+      });
+    }
+
+    if (sentences.length >= 2) {
+      const s2 = sentences[Math.min(2, sentences.length - 1)];
+      const q3 = shuffleWithAnswer(
+        [
+          s2,
+          isEn
+            ? 'The document concludes that the main rule never applies in real situations.'
+            : 'Le document conclut que la règle principale ne s’applique jamais en pratique.',
+          isEn
+            ? 'Every parameter in this section must remain constant and zero.'
+            : 'Tous les paramètres étudiés ici sont toujours nuls et constants.',
+          isEn
+            ? 'The author advises skipping this definition during revision.'
+            : 'L’auteur recommande d’ignorer cette propriété lors des révisions.'
+        ],
+        s2
+      );
+      quiz.push({
         q: isEn
-          ? 'Which takeaway should you retain for revision?'
-          : 'Quel point essentiel faut-il retenir pour réviser ce chapitre ?',
+          ? 'Which key point from the lesson should you retain?'
+          : 'Quel point important du cours faut-il retenir ?',
         opts: q3.opts,
         correct: q3.correct,
-        sourceIndex: Math.min(1, sentences.length - 1)
-      }
-    ];
+        explanation: s2,
+        sourceQuote: s2
+      });
+    }
 
     return {
       id: 'set_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
@@ -218,13 +317,239 @@
       photos: Array.isArray(photos) ? photos : [],
       courseLang,
       level,
+      generatedBy: 'local',
       createdAt: new Date().toISOString(),
+      overview,
+      keyConcepts,
       summaryPoints,
       cards,
       quiz,
       bestQuizScore: null,
       lastRecalledAt: null
     };
+  }
+
+  /* ---------- Real AI Generation (Gemini & OpenAI-compatible) ---------- */
+  function buildAiPrompt({ rawText, courseLang, level }) {
+    const isEn = courseLang === 'English';
+    const guide = levelGuidance(level, isEn);
+    const trimmedText = String(rawText || '').slice(0, 22000);
+
+    return (
+      `You are StudyBuddy AI, an expert tutor creating high-craft revision materials.\n` +
+      `Output language: ${courseLang || 'Français'}.\n` +
+      `Target student level: ${guide}\n\n` +
+      `STRICT RULES:\n` +
+      `1. Ignore document metadata, page numbers, headers like "Exercice 1", "Chapitre", "Tableau", "Figure", "Question", etc.\n` +
+      `2. Extract ONLY genuine subject-matter concepts, formulas, dates, mechanisms, or principles from the lesson.\n` +
+      `3. Tailor vocabulary, depth, and examples specifically to the target student level (${level}).\n` +
+      `4. Return ONLY valid JSON matching this exact schema (no markdown fences):\n` +
+      `{\n` +
+      `  "title": "Concise, descriptive lesson title (max 60 chars)",\n` +
+      `  "overview": "2-3 sentence clear synthesis adapted to the student level",\n` +
+      `  "keyConcepts": [{"term": "Real concept name", "definition": "Clear, level-adapted explanation"}],\n` +
+      `  "summaryPoints": ["4 to 6 structured, high-value bullet points"],\n` +
+      `  "cards": [{"term": "Core term", "q": "Thoughtful active-recall question", "a": "Clear, accurate answer"}],\n` +
+      `  "quiz": [{"q": "Substantive multiple-choice question", "opts": ["Option A", "Option B", "Option C", "Option D"], "correct": 0, "explanation": "Why the right answer is right", "sourceQuote": "Short relevant excerpt from notes"}]\n` +
+      `}\n` +
+      `Create 4-6 keyConcepts, 5-6 flashcards, and 4-5 four-option quiz questions.\n\n` +
+      `COURSE CONTENT:\n${trimmedText}`
+    );
+  }
+
+  function parseAiJson(rawOutput) {
+    const cleaned = String(rawOutput || '')
+      .trim()
+      .replace(/^```(?:json)?/i, '')
+      .replace(/```$/i, '')
+      .trim();
+    return JSON.parse(cleaned);
+  }
+
+  function normalizeAiSession(aiData, { rawText, courseLang, level, titleOverride, photos, provider }) {
+    const fallback = buildStudySession({ rawText, courseLang, level, titleOverride, photos });
+    const title = (aiData.title && String(aiData.title).trim()) || fallback.title;
+    const overview = (aiData.overview && String(aiData.overview).trim()) || fallback.overview;
+
+    const keyConcepts = Array.isArray(aiData.keyConcepts) && aiData.keyConcepts.length
+      ? aiData.keyConcepts
+          .filter((c) => c && c.term && c.definition)
+          .slice(0, 6)
+          .map((c) => ({ term: String(c.term).trim(), definition: String(c.definition).trim() }))
+      : fallback.keyConcepts;
+
+    const summaryPoints = Array.isArray(aiData.summaryPoints) && aiData.summaryPoints.length
+      ? aiData.summaryPoints.map((s) => String(s).trim()).filter(Boolean).slice(0, 7)
+      : fallback.summaryPoints;
+
+    const cards = Array.isArray(aiData.cards) && aiData.cards.length
+      ? aiData.cards
+          .filter((c) => c && c.q && c.a)
+          .slice(0, 8)
+          .map((c) => ({
+            term: String(c.term || '').trim() || title,
+            q: String(c.q).trim(),
+            a: String(c.a).trim(),
+            mastered: false
+          }))
+      : fallback.cards;
+
+    const quiz = Array.isArray(aiData.quiz) && aiData.quiz.length
+      ? aiData.quiz
+          .filter((q) => q && q.q && Array.isArray(q.opts) && q.opts.length >= 2)
+          .slice(0, 6)
+          .map((q) => {
+            const opts = q.opts.map((o) => String(o).trim()).slice(0, 4);
+            const rawIdx = Number(q.correct);
+            const correctVal = opts[rawIdx >= 0 && rawIdx < opts.length ? rawIdx : 0];
+            const shuffled = shuffleWithAnswer(opts, correctVal);
+            return {
+              q: String(q.q).trim(),
+              opts: shuffled.opts,
+              correct: shuffled.correct,
+              explanation: String(q.explanation || '').trim(),
+              sourceQuote: String(q.sourceQuote || '').trim()
+            };
+          })
+      : fallback.quiz;
+
+    return {
+      ...fallback,
+      title,
+      overview,
+      keyConcepts,
+      summaryPoints,
+      cards,
+      quiz,
+      generatedBy: provider
+    };
+  }
+
+  async function generateStudySession({ rawText, courseLang, level, titleOverride, photos, aiConfig }) {
+    const cfg = aiConfig || (global.SB_STORAGE ? global.SB_STORAGE.getAiConfig() : {});
+    const workerUrl = cfg && cfg.workerUrl ? cfg.workerUrl.trim() : '';
+    const apiKey = cfg && cfg.apiKey ? cfg.apiKey.trim() : '';
+
+    // 1. Prefer Cloudflare Worker backend (keeps API key strictly secret)
+    if (workerUrl) {
+      try {
+        const res = await fetch(workerUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            rawText,
+            courseLang,
+            level,
+            photos: Array.isArray(photos) ? photos.slice(0, 2) : []
+          })
+        });
+        if (!res.ok) throw new Error(`Worker HTTP ${res.status}`);
+        const payload = await res.json();
+        if (!payload || !payload.ok || !payload.data) {
+          throw new Error((payload && payload.error) || 'Invalid worker response');
+        }
+        const session = normalizeAiSession(payload.data, {
+          rawText,
+          courseLang,
+          level,
+          titleOverride,
+          photos,
+          provider: payload.provider || 'cloudflare-worker'
+        });
+        return { ok: true, usedAi: true, session };
+      } catch (err) {
+        if (!apiKey) {
+          return {
+            ok: true,
+            usedAi: false,
+            aiError: err && err.message ? err.message : 'worker_error',
+            session: buildStudySession({ rawText, courseLang, level, titleOverride, photos })
+          };
+        }
+      }
+    }
+
+    if (!apiKey) {
+      return {
+        ok: true,
+        usedAi: false,
+        session: buildStudySession({ rawText, courseLang, level, titleOverride, photos })
+      };
+    }
+
+    const prompt = buildAiPrompt({ rawText, courseLang, level });
+
+    try {
+      let parsed;
+      if (cfg.provider === 'openai') {
+        const base = (cfg.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
+        const model = cfg.model || 'gpt-4o-mini';
+        const res = await fetch(`${base}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0.35,
+            response_format: { type: 'json_object' },
+            messages: [
+              { role: 'system', content: 'You output strict valid JSON only.' },
+              { role: 'user', content: prompt }
+            ]
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const textOut = json?.choices?.[0]?.message?.content;
+        parsed = parseAiJson(textOut);
+      } else {
+        const model = cfg.model || 'gemini-2.5-flash';
+        const parts = [{ text: prompt }];
+        if (Array.isArray(photos) && photos.length) {
+          photos.slice(0, 2).forEach((dataUrl) => {
+            const m = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+            if (m) {
+              parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
+            }
+          });
+        }
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              temperature: 0.35,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const textOut = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        parsed = parseAiJson(textOut);
+      }
+
+      const session = normalizeAiSession(parsed, {
+        rawText,
+        courseLang,
+        level,
+        titleOverride,
+        photos,
+        provider: cfg.provider || 'gemini'
+      });
+      return { ok: true, usedAi: true, session };
+    } catch (err) {
+      return {
+        ok: true,
+        usedAi: false,
+        aiError: err && err.message ? err.message : 'ai_error',
+        session: buildStudySession({ rawText, courseLang, level, titleOverride, photos })
+      };
+    }
   }
 
   function evaluateRecall(session, userResponse) {
@@ -280,7 +605,39 @@
     return pdfJsPromise;
   }
 
-  async function extractFileText(file) {
+  async function openPdfDocument(file) {
+    const pdfjs = await loadPdfJs();
+    const buf = await file.arrayBuffer();
+    try {
+      return await pdfjs.getDocument({ data: buf }).promise;
+    } catch (_) {
+      return await pdfjs.getDocument({ data: buf, disableWorker: true }).promise;
+    }
+  }
+
+  async function inspectPdfPageCount(file) {
+    const name = (file && file.name ? file.name : '').toLowerCase();
+    if (!name.endsWith('.pdf') && file.type !== 'application/pdf') return null;
+    try {
+      const pdf = await openPdfDocument(file);
+      return pdf.numPages || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function renderPdfPageToDataUrl(pdf, pageNum, scale = 1.65, quality = 0.85) {
+    const page = await pdf.getPage(pageNum);
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+    const ctx = canvas.getContext('2d');
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    return canvas.toDataURL('image/jpeg', quality);
+  }
+
+  async function extractFileText(file, opts = {}) {
     const name = (file && file.name ? file.name : '').toLowerCase();
     if (name.endsWith('.txt') || name.endsWith('.md') || file.type === 'text/plain') {
       const text = await file.text();
@@ -289,22 +646,56 @@
 
     if (name.endsWith('.pdf') || file.type === 'application/pdf') {
       try {
-        const pdfjs = await loadPdfJs();
-        const buf = await file.arrayBuffer();
-        const pdf = await pdfjs.getDocument({ data: buf }).promise;
-        const maxPages = Math.min(pdf.numPages, 25);
+        const pdf = await openPdfDocument(file);
+        const start = Math.max(1, Math.min(pdf.numPages, Number(opts.startPage) || 1));
+        const requestedEnd = Number(opts.endPage) || Math.min(pdf.numPages, start + 3);
+        const end = Math.max(start, Math.min(pdf.numPages, requestedEnd));
+
+        const textEnd = Math.max(end, Math.min(pdf.numPages, start + 24));
         const chunks = [];
-        for (let p = 1; p <= maxPages; p++) {
+        for (let p = start; p <= textEnd; p++) {
           const page = await pdf.getPage(p);
           const content = await page.getTextContent();
           const line = content.items.map((it) => it.str).join(' ');
           if (line.trim()) chunks.push(line.trim());
         }
         const combined = chunks.join('\n').trim();
-        if (combined.length < 30) {
-          return { ok: false, reason: 'empty_pdf' };
+        if (combined.length >= 30) {
+          return {
+            ok: true,
+            text: combined,
+            title: file.name.replace(/\.pdf$/i, ''),
+            usedOcr: false,
+            totalPages: pdf.numPages
+          };
         }
-        return { ok: true, text: combined, title: file.name.replace(/\.pdf$/i, '') };
+
+        const ocrEnd = Math.min(end, start + 5);
+        const totalOcr = ocrEnd - start + 1;
+        const ocrChunks = [];
+        const previewPhotos = [];
+        for (let p = start; p <= ocrEnd; p++) {
+          if (opts.onOcrProgress) opts.onOcrProgress(p - start + 1, totalOcr);
+          const pageImg = await renderPdfPageToDataUrl(pdf, p, 1.6, 0.85);
+          if (previewPhotos.length < 1) {
+            previewPhotos.push(await renderPdfPageToDataUrl(pdf, p, 0.75, 0.72));
+          }
+          const ocrRes = await extractImageText(pageImg, opts.uiLang || 'en');
+          if (ocrRes.ok && ocrRes.text) ocrChunks.push(ocrRes.text);
+        }
+
+        const ocrCombined = ocrChunks.join('\n\n').trim();
+        if (ocrCombined.length < 25) {
+          return { ok: false, reason: 'empty_pdf', totalPages: pdf.numPages };
+        }
+        return {
+          ok: true,
+          text: ocrCombined,
+          title: file.name.replace(/\.pdf$/i, ''),
+          usedOcr: true,
+          totalPages: pdf.numPages,
+          photos: previewPhotos
+        };
       } catch (_) {
         return { ok: false, reason: 'pdf_error' };
       }
@@ -348,7 +739,9 @@
     SAMPLES,
     splitSentences,
     buildStudySession,
+    generateStudySession,
     evaluateRecall,
+    inspectPdfPageCount,
     extractFileText,
     extractImageText
   };

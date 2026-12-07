@@ -44,7 +44,7 @@
               <span id="dropdownEmail">user@example.com</span>
             </div>
             <button type="button" id="menuProfileBtn" role="menuitem">⚙ Profile &amp; photo</button>
-            <button type="button" id="menuAiBtn" role="menuitem">✨ AI &amp; Worker</button>
+            <button type="button" id="menuAiBtn" class="hidden" role="menuitem">✨ AI &amp; Worker</button>
             <button type="button" id="menuAdminBtn" class="hidden" role="menuitem">🛡 Admin dashboard</button>
             <button type="button" id="menuExportBtn" role="menuitem">↓ Export study data</button>
             <button type="button" id="menuSignoutBtn" class="danger" role="menuitem">↪ Sign out</button>
@@ -311,7 +311,7 @@
                     <option value="university">University</option>
                   </select>
                 </label>
-                <button type="button" class="ai-status-btn" id="aiConfigBtn">⚙ AI API key</button>
+                <span class="ai-status-pill" id="aiStatusPill">✨ AI active</span>
               </div>
               <button type="button" class="primary" id="generate">✨ Create my study set</button>
             </div>

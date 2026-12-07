@@ -468,6 +468,7 @@
     const admin = global.SB_AUTH.isAdmin(user);
     $('#navAdminBtn').classList.toggle('hidden', !admin);
     $('#mobAdmin').classList.toggle('hidden', !admin);
+    $('#menuAiBtn').classList.toggle('hidden', !admin);
     $('#menuAdminBtn').classList.toggle('hidden', !admin);
     $('#adminRolePill').classList.toggle('hidden', !admin);
     $('.mobile-nav').classList.toggle('has-admin', admin);
@@ -1612,13 +1613,13 @@
   }
 
   function updateAiStatusBadge() {
-    const btn = $('#aiConfigBtn');
-    if (!btn) return;
+    const pill = $('#aiStatusPill');
+    if (!pill) return;
     const cfg = global.SB_STORAGE.getAiConfig();
     const active = Boolean(cfg.workerUrl || cfg.apiKey);
     const copy = t();
-    btn.textContent = active ? copy.aiActiveBtn : copy.aiConfigBtn;
-    btn.classList.toggle('active', active);
+    pill.textContent = active ? copy.aiActiveBtn : copy.aiBadgeLocal;
+    pill.classList.toggle('active', active);
   }
 
   function openAiConfigModal() {
@@ -1893,7 +1894,6 @@
       $('#userDropdown').classList.add('hidden');
       openAiConfigModal();
     };
-    $('#aiConfigBtn').onclick = openAiConfigModal;
     $('#menuAdminBtn').onclick = () => {
       $('#userDropdown').classList.add('hidden');
       setActiveNav('admin');

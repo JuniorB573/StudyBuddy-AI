@@ -80,15 +80,20 @@
     }
   }
 
+  const DEFAULT_GOOGLE_CLIENT_ID =
+    '748508973973-qnbq8u0s92rsa98fv4vkparfank9hu18.apps.googleusercontent.com';
+
   function getAdminConfig() {
     const def = {
       announcement: '',
-      googleClientId: ''
+      googleClientId: DEFAULT_GOOGLE_CLIENT_ID
     };
     const data = readJSON(KEYS.ADMIN_CONFIG, def);
+    const storedClientId =
+      typeof data.googleClientId === 'string' ? data.googleClientId.trim() : '';
     return {
       announcement: typeof data.announcement === 'string' ? data.announcement : '',
-      googleClientId: typeof data.googleClientId === 'string' ? data.googleClientId : ''
+      googleClientId: storedClientId || DEFAULT_GOOGLE_CLIENT_ID
     };
   }
 

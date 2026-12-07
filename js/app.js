@@ -366,6 +366,8 @@
     if (cfg.googleClientId) {
       global.SB_AUTH.loadGoogleIdentity()
         .then((googleObj) => {
+          const slot = $('#gisButtonSlot');
+          if (!slot) return;
           googleObj.accounts.id.initialize({
             client_id: cfg.googleClientId,
             callback: (response) => {
@@ -385,14 +387,16 @@
               }
             }
           });
-          googleObj.accounts.id.renderButton($('#gisButtonSlot'), {
+          googleObj.accounts.id.renderButton(slot, {
             theme: 'outline',
             size: 'large',
             width: 340
           });
+          $('#googleLocalForm')?.classList.add('hidden');
         })
         .catch(() => {
-          // Fallback stays visible in modal
+          const hint = $('#googleHintText');
+          if (hint) hint.textContent = copy.googleLocalHint;
         });
     }
 

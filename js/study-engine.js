@@ -359,10 +359,11 @@
       `Output language: ${courseLang || 'Français'}.\n` +
       `Target student level: ${guide}\n\n` +
       `STRICT RULES:\n` +
-      `1. Ignore document metadata, page numbers, headers like "Exercice 1", "Chapitre", "Tableau", "Figure", "Question", etc.\n` +
-      `2. Extract ONLY genuine subject-matter concepts, formulas, dates, mechanisms, or principles from the lesson.\n` +
-      `3. Tailor vocabulary, depth, and examples specifically to the target student level (${level}).\n` +
-      `4. Return ONLY valid JSON matching this exact schema (no markdown fences):\n` +
+      `1. Write EVERY field ("title", "overview", "keyConcepts", "summaryPoints", "cards", "quiz" options, "explanation", and "sourceQuote") strictly in ${courseLang || 'Français'}. If the source text is in another language, translate the title, concepts, and quotes into ${courseLang || 'Français'}.\n` +
+      `2. Ignore document metadata, page numbers, headers like "Exercice 1", "Chapitre", "Tableau", "Figure", "Question", etc.\n` +
+      `3. Extract ONLY genuine subject-matter concepts, formulas, dates, mechanisms, or principles from the lesson.\n` +
+      `4. Tailor vocabulary, depth, and examples specifically to the target student level (${level}).\n` +
+      `5. Return ONLY valid JSON matching this exact schema (no markdown fences):\n` +
       `{\n` +
       `  "title": "Concise, descriptive lesson title (max 60 chars)",\n` +
       `  "overview": "2-3 sentence clear synthesis adapted to the student level",\n` +

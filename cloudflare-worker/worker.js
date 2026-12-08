@@ -181,10 +181,11 @@ Target output language: ${courseLang}
 Pedagogical level: ${guidance}
 
 STRICT QUALITY RULES:
-1. NEVER turn structural words or headings ("Exercice", "Chapitre", "Exemple", "Tableau", "Figure", "Question", "Réponse", "Introduction", "Université") into flashcards or quiz questions.
-2. Extract ONLY authentic concepts, definitions, formulas, historical facts, or mechanisms from the lesson.
-3. Keep every explanation accurate, concise, and tailored to the student's level (${level}).
-4. Output ONLY valid JSON matching this exact structure:
+1. Write EVERY single field ("title", "overview", "keyConcepts", "summaryPoints", "cards", "quiz" options, "explanation", and "sourceQuote") strictly in ${courseLang}. If the source material is in another language, translate the title, concepts, and quotes cleanly into ${courseLang}.
+2. NEVER turn structural words or headings ("Exercice", "Chapitre", "Exemple", "Tableau", "Figure", "Question", "Réponse", "Introduction", "Université") into flashcards or quiz questions.
+3. Extract ONLY authentic concepts, definitions, formulas, historical facts, or mechanisms from the lesson.
+4. Keep every explanation accurate, concise, and tailored to the student's level (${level}).
+5. Output ONLY valid JSON matching this exact structure:
 {
   "title": "Clear, descriptive title for this lesson (max 60 chars)",
   "overview": "2-3 sentence executive synthesis tailored to the target level",

@@ -986,6 +986,44 @@
           { text: isAi ? `✨ ${copy.aiBadgeAi}` : copy.aiBadgeLocal, cls: isAi ? 'badge-ai' : '' }
         ],
         actions: [
+          ...(!isAi
+            ? [
+                {
+                  label: copy.regenAiBtn,
+                  onClick: async (btn) => {
+                    const aiCfg = global.SB_STORAGE.getAiConfig();
+                    btn.disabled = true;
+                    btn.textContent = copy.regenRunning;
+                    const res = await global.SB_ENGINE.generateStudySession({
+                      rawText: session.rawText,
+                      courseLang: session.courseLang,
+                      level: session.level,
+                      photos: session.photos || [],
+                      aiConfig: aiCfg
+                    });
+                    if (res.usedAi) {
+                      Object.assign(session, {
+                        title: res.session.title,
+                        overview: res.session.overview,
+                        keyConcepts: res.session.keyConcepts,
+                        summaryPoints: res.session.summaryPoints,
+                        cards: res.session.cards,
+                        quiz: res.session.quiz,
+                        generatedBy: res.session.generatedBy
+                      });
+                      persistWorkspace();
+                      renderWorkspace();
+                      showToast(copy.regenDoneToast);
+                      openSession(session, state.modalTab);
+                    } else {
+                      btn.disabled = false;
+                      btn.textContent = copy.regenAiBtn;
+                      showToast(res.aiError ? `${copy.aiFallbackToast} (${res.aiError})` : copy.aiFallbackToast);
+                    }
+                  }
+                }
+              ]
+            : []),
           {
             label: copy.exportPdfBtn,
             onClick: async (btn) => {
@@ -1813,7 +1851,7 @@
     btn.disabled = false;
     btn.textContent = copy.create;
     if (result.aiError) {
-      showToast(copy.aiFallbackToast);
+      showToast(`${copy.aiFallbackToast} (${result.aiError})`);
     } else {
       showToast(copy.readyToast);
     }

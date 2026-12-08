@@ -432,10 +432,13 @@
 
     // 1. Prefer Cloudflare Worker backend (keeps API key strictly secret)
     if (workerUrl) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
       try {
         const res = await fetch(workerUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             rawText,
             courseLang,
@@ -466,6 +469,8 @@
             session: buildStudySession({ rawText, courseLang, level, titleOverride, photos })
           };
         }
+      } finally {
+        clearTimeout(timer);
       }
     }
 
@@ -637,6 +642,25 @@
     return canvas.toDataURL('image/jpeg', quality);
   }
 
+  function cleanExtractedBookNoise(text) {
+    const rawLines = String(text || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    const filtered = rawLines.filter((line) => {
+      const low = line.toLowerCase();
+      if (/isbn|©|tous droits réservés|dépôt légal|www\.|http|malakoff|dunod|rue paul bert/i.test(low)) {
+        return false;
+      }
+      if (/\.{4,}\s*\d+\s*$/.test(line)) return false;
+      if (/^(table des matières|sommaire|avant-propos|préface)\s*$/i.test(low)) return false;
+      return true;
+    });
+
+    return filtered.join('\n').trim();
+  }
+
   async function extractFileText(file, opts = {}) {
     const name = (file && file.name ? file.name : '').toLowerCase();
     if (name.endsWith('.txt') || name.endsWith('.md') || file.type === 'text/plain') {
@@ -651,19 +675,33 @@
         const requestedEnd = Number(opts.endPage) || Math.min(pdf.numPages, start + 3);
         const end = Math.max(start, Math.min(pdf.numPages, requestedEnd));
 
-        const textEnd = Math.max(end, Math.min(pdf.numPages, start + 24));
-        const chunks = [];
-        for (let p = start; p <= textEnd; p++) {
+        // Read selectable text, automatically skipping cover/TOC pages if user started at page 1
+        const textLimit = Math.min(pdf.numPages, Math.max(end, start + 34));
+        const rawChunks = [];
+        const cleanChunks = [];
+        for (let p = start; p <= textLimit; p++) {
           const page = await pdf.getPage(p);
           const content = await page.getTextContent();
-          const line = content.items.map((it) => it.str).join(' ');
-          if (line.trim()) chunks.push(line.trim());
+          const line = content.items.map((it) => it.str).join(' ').trim();
+          if (!line) continue;
+          rawChunks.push(line);
+          const cleanedLine = cleanExtractedBookNoise(line.replace(/\s{2,}/g, '\n'));
+          if (cleanedLine.length >= 120 && !/^(table des matières|sommaire)/i.test(cleanedLine)) {
+            cleanChunks.push(cleanedLine);
+          }
+          const totalClean = cleanChunks.join('\n').length;
+          if (p >= end && totalClean >= 2500) break;
         }
-        const combined = chunks.join('\n').trim();
-        if (combined.length >= 30) {
+
+        const bestText = (cleanChunks.join('\n').trim().length >= 200
+          ? cleanChunks.join('\n')
+          : rawChunks.join('\n')
+        ).trim();
+
+        if (bestText.length >= 30) {
           return {
             ok: true,
-            text: combined,
+            text: bestText,
             title: file.name.replace(/\.pdf$/i, ''),
             usedOcr: false,
             totalPages: pdf.numPages

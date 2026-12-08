@@ -296,7 +296,7 @@ async function discoverGeminiModels(apiKey) {
       .map((m) => String(m.name || '').replace(/^models\//, ''))
       .filter(
         (name) =>
-          name && !/(embedding|imagen|veo|tts|audio|robotics|computer-use|omni)/i.test(name)
+          name && !/(embedding|imagen|image|veo|tts|audio|robotics|computer-use|omni)/i.test(name)
       );
 
     const flashModels = models.filter((n) => /flash/i.test(n)).reverse();
@@ -308,9 +308,9 @@ async function discoverGeminiModels(apiKey) {
 }
 
 async function callGemini(env, prompt, photos) {
-  const preferred = env.GEMINI_MODEL || 'gemini-3.8-flash';
+  const preferred = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const fastCandidates = Array.from(
-    new Set([preferred, 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'])
+    new Set([preferred, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-3.7-flash'])
   );
   const parts = [{ text: prompt }];
 
@@ -333,35 +333,49 @@ async function callGemini(env, prompt, photos) {
         model
       )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
 
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            temperature: 0.25,
-            responseMimeType: 'application/json',
-            responseSchema: GEMINI_RESPONSE_SCHEMA
-          }
-        })
-      });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 14000);
 
-      if (res.ok) {
-        const payload = await res.json();
-        const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) continue;
-        try {
-          return { ok: true, data: parseJsonSafe(rawText) };
-        } catch (parseErr) {
-          lastError = `JSON parse error [${model}]: ${parseErr.message}`;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              temperature: 0.25,
+              responseMimeType: 'application/json',
+              responseSchema: GEMINI_RESPONSE_SCHEMA
+            }
+          })
+        });
+
+        if (res.ok) {
+          const payload = await res.json();
+          const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) continue;
+          try {
+            return { ok: true, data: parseJsonSafe(rawText) };
+          } catch (parseErr) {
+            lastError = `JSON parse error [${model}]: ${parseErr.message}`;
+            continue;
+          }
+        }
+
+        const errText = await res.text();
+        lastError = `Gemini API error (${res.status}) [${model}]: ${errText.slice(0, 180)}`;
+        if (res.status !== 404 && res.status !== 503 && res.status !== 429 && res.status !== 400) {
+          throw new Error(lastError);
+        }
+      } catch (fetchErr) {
+        if (fetchErr && fetchErr.name === 'AbortError') {
+          lastError = `Timeout [${model}]`;
           continue;
         }
-      }
-
-      const errText = await res.text();
-      lastError = `Gemini API error (${res.status}) [${model}]: ${errText.slice(0, 180)}`;
-      if (res.status !== 404 && res.status !== 503 && res.status !== 429 && res.status !== 400) {
-        throw new Error(lastError);
+        throw fetchErr;
+      } finally {
+        clearTimeout(timer);
       }
     }
     return { ok: false, error: lastError };

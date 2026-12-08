@@ -24,7 +24,9 @@
   function pdfSafeText(str) {
     return String(str == null ? '' : str)
       .replace(/[’‘]/g, "'")
-      .replace(/[“”«»]/g, '"')
+      .replace(/«\s*/g, '"')
+      .replace(/\s*»/g, '"')
+      .replace(/[“”]/g, '"')
       .replace(/œ/g, 'oe')
       .replace(/Œ/g, 'OE')
       .replace(/[–—]/g, '-')

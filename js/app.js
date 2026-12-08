@@ -986,7 +986,34 @@
           { text: isAi ? `✨ ${copy.aiBadgeAi}` : copy.aiBadgeLocal, cls: isAi ? 'badge-ai' : '' }
         ],
         actions: [
-          { label: copy.exportMdBtn, onClick: () => exportSessionMarkdown(session) },
+          {
+            label: copy.exportPdfBtn,
+            onClick: async (btn) => {
+              const prev = btn.textContent;
+              btn.disabled = true;
+              btn.textContent = copy.exportingPdfToast;
+              try {
+                await global.SB_PDF.exportSessionPdf(session, {
+                  levelName: levelLabel(session.level),
+                  lang: state.lang
+                });
+                showToast(copy.pdfExportedToast);
+              } catch (_) {
+                global.print();
+              } finally {
+                btn.disabled = false;
+                btn.textContent = prev;
+              }
+            }
+          },
+          {
+            label: copy.exportTexBtn,
+            onClick: () =>
+              global.SB_PDF.exportSessionLatex(session, {
+                levelName: levelLabel(session.level),
+                lang: state.lang
+              })
+          },
           { label: copy.printBtn, onClick: () => global.print() },
           {
             label: copy.fullscreenBtn,

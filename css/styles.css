@@ -38,8 +38,8 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -2496,5 +2496,57 @@ button {
   .studio-tabs-bar,
   .voice-toolbar {
     display: none !important;
+  }
+}
+
+/* ---------- Elevated Global Typography Scale (Readability & Video Polish) ---------- */
+.brand { font-size: 20px; }
+.help-btn, .user-pill-name { font-size: 14px; }
+.lang-switch button { font-size: 12.5px; padding: 6px 12px; }
+.nav button { font-size: 15px; }
+.side-title { font-size: 11.5px; }
+.side-card strong { font-size: 14.5px; }
+.side-card p, .small { font-size: 13px; }
+.greeting h1 { font-size: 33px; }
+.greeting p, .date-chip { font-size: 15px; }
+.hero-title { font-size: 21px; }
+.hero > p { font-size: 14.5px; }
+.source-tabs button { font-size: 13.5px; padding: 8px 14px; }
+.sample-label, .sample-chip, .char-counter { font-size: 12.5px; }
+.input-wrap textarea, .recall-area { font-size: 15px; }
+.options label, .options select { font-size: 13px; }
+.primary { font-size: 14.5px; padding: 12px 20px; }
+.method-copy strong { font-size: 15.5px; }
+.method-copy p, .method-cta { font-size: 13.5px; }
+.stat strong { font-size: 22px; }
+.stat span { font-size: 12.5px; }
+.section-head h2 { font-size: 19px; }
+.link-btn { font-size: 13.5px; }
+.result-card h3 { font-size: 16px; }
+.result-card p { font-size: 13.5px; }
+.result-card .meta, .badge { font-size: 12px; }
+.upload-meta strong { font-size: 14.5px; }
+.upload-meta p, .upload-action, .voice-btn { font-size: 12.5px; }
+.auth-showcase h1 { font-size: 31px; }
+.auth-showcase > div > p { font-size: 15.5px; }
+.auth-feature strong { font-size: 14.5px; }
+.auth-feature span { font-size: 12.5px; }
+.field label { font-size: 13.5px; }
+.field input, .field select { font-size: 15px; height: 44px; }
+.modal-body { font-size: 15px; }
+.modal-body h3 { font-size: 16px; }
+.overview-card { font-size: 15.5px; }
+.concept-term { font-size: 13px; }
+.concept-card p { font-size: 14px; }
+.takeaways-list li { font-size: 15px; }
+.studio-card-text { font-size: 20px; }
+.studio-card-answer { font-size: 16.5px; }
+.quiz-q-text { font-size: 16.5px; }
+.studio-answer { font-size: 14.5px; }
+.feedback-box, .source-quote { font-size: 13.5px; }
+
+@media print {
+  .modal.modal-studio {
+    font-family: Georgia, 'Times New Roman', serif;
   }
 }

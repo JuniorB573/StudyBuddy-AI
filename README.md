@@ -9,7 +9,7 @@ A clean, responsive, bilingual (**EN / FR**) front-end study assistant built aro
 
 - **Account Onboarding & Google Sign-In**: Sign up with email & password or **Continue with Google**, upload a profile photo, and set your study level and weekly target.
 - **Real AI Engine via Cloudflare Worker (`cloudflare-worker/worker.js`)**: Keeps your Gemini or OpenAI/Groq API key strictly secret on Cloudflare's edge while generating deep, level-adapted (`Middle school` / `High school` / `University`) overviews, concept definitions, flashcards, and 4-choice quizzes with explanations. Also supports an optional direct browser API key or the built-in local fallback engine.
-- **Full-Space Study Studio & Export**: Spacious study workspace with fullscreen mode, Markdown (`.md`) export, print/PDF export, structured key-concept cards, a grid/focus flashcard trainer, and exam-style quizzes.
+- **Full-Space Study Studio & LaTeX-Styled PDF Export**: Expandable full-screen study workspace with direct compiled academic **PDF export** (LaTeX-style serif layout, framed concept boxes, flashcards, and quiz answer key), **`.tex` LaTeX source export**, and print support.
 - **Scanned PDF (Beamer / Images) & Photo OCR**: Extracts selectable text from PDFs, automatically falls back to page-by-page OCR on scanned PDFs with selectable page ranges, and supports up to 6 course photos per lesson (drag-and-drop or `Ctrl+V`).
 - **Voice Practice (Dictation & Listening)**: Dictate notes or speak recall answers aloud (`SpeechRecognition`), and listen to summaries, flashcards, and quiz questions at `0.85×`, `1.0×`, or `1.2×`.
 - **Administrator Dashboard (`biahoujunior@gmail.com`)**: Automatically unlocks when signing in with `biahoujunior@gmail.com` for user management, global announcements, Worker/OAuth config, and full JSON backup export.
@@ -29,6 +29,7 @@ StudyBuddy-AI/
 │   ├── i18n.js           # EN / FR translations and locale helpers
 │   ├── storage.js        # Per-user, admin, and AI config localStorage layer
 │   ├── voice.js          # Web Speech API (TTS playback & STT dictation)
+│   ├── pdf-export.js     # Academic LaTeX-styled PDF & .tex source generator
 │   ├── study-engine.js   # Worker/AI client, smarter fallback, PDF & OCR extractor
 │   ├── auth.js           # Email/password auth, Google Sign-In, avatar compression, admin role
 │   └── app.js            # Main UI controller, Study Studio, and Admin dashboard

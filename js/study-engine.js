@@ -65,6 +65,9 @@
     'eleves', 'professeur', 'enonce', 'consigne', 'consignes', 'numero', 'schema', 'schemas',
     'calculer', 'montrer', 'deduire', 'verifier', 'determiner', 'justifier', 'expliquer', 'trouver',
     'utiliser', 'ecrire', 'comparer', 'analyser', 'etudier', 'completer', 'tracer', 'construire',
+    'quelle', 'quelles', 'quels', 'quel', 'autre', 'certain', 'certaine', 'certains', 'certaines',
+    'suivent', 'premier', 'premiere', 'premiers', 'deuxieme', 'livre', 'collection', 'fascicule',
+    'annee', 'niveaux', 'petit', 'titre', 'publie', 'obtenir', 'avoir', 'entre', 'apres',
     // English structural / filler
     'exercise', 'exercises', 'chapter', 'chapters', 'section', 'sections', 'example', 'examples',
     'remark', 'remarks', 'figure', 'figures', 'table', 'tables', 'question', 'questions', 'answer',
@@ -78,6 +81,19 @@
     'denotes', 'forms', 'acting', 'called', 'being', 'having', 'calculate', 'explain', 'determine',
     'justify', 'verify', 'compare', 'analyze', 'complete', 'student', 'students', 'teacher'
   ]);
+
+  function fixLatexPdfAccents(text) {
+    return String(text || '')
+      .replace(/´\s*([eEaAiIoOuUyY])/g, (_, ch) => ({ e: 'é', E: 'É', a: 'á', A: 'Á', i: 'í', I: 'Í', o: 'ó', O: 'Ó', u: 'ú', U: 'Ú', y: 'ý', Y: 'Ý' }[ch] || ch))
+      .replace(/`\s*([aAeEuUiIoO])/g, (_, ch) => ({ a: 'à', A: 'À', e: 'è', E: 'È', u: 'ù', U: 'Ù', i: 'ì', I: 'Ì', o: 'ò', O: 'Ò' }[ch] || ch))
+      .replace(/\^\s*([aAeEiIoOuU])/g, (_, ch) => ({ a: 'â', A: 'Â', e: 'ê', E: 'Ê', i: 'î', I: 'Î', o: 'ô', O: 'Ô', u: 'û', U: 'Û' }[ch] || ch))
+      .replace(/¨\s*([aAeEiIoOuUy])/g, (_, ch) => ({ a: 'ä', A: 'Ä', e: 'ë', E: 'Ë', i: 'ï', I: 'Ï', o: 'ö', O: 'Ö', u: 'ü', U: 'Ü', y: 'ÿ' }[ch] || ch))
+      .replace(/¸\s*([cC])/g, (_, ch) => (ch === 'C' ? 'Ç' : 'ç'))
+      .replace(/([a-zA-ZÀ-ÿ])-\s+([a-zA-ZÀ-ÿ])/g, '$1$2')
+      .replace(/[♥♦♣♠]/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
 
   function normalizeForRecall(str) {
     return String(str || '')
@@ -119,8 +135,8 @@
 
     // 1. Prioritize explicit definitions ("X est ...", "X désigne ...", "X is ...")
     const defPatterns = [
-      /\b([\p{L}][\p{L}\s'’-]{2,28})\s+(?:est un|est une|est le|est la|est l'|désigne|correspond à|représente|permet de)\b/giu,
-      /\b([A-Z][\p{L}\s'’-]{2,28})\s+(?:is a|is an|is the|refers to|denotes|means)\b/gu
+      /\b((?:[\p{L}'’-]+\s+){0,1}[\p{L}'’-]{4,24})\s+(?:est un|est une|est le|est la|est l'|désigne|correspond à|représente|permet de)\b/giu,
+      /\b([A-Z][\p{L}'’-]{3,24}(?:\s+[\p{L}'’-]{3,20})?)\s+(?:is a|is an|is the|refers to|denotes|means)\b/gu
     ];
 
     for (const s of sentences) {
@@ -128,8 +144,11 @@
         re.lastIndex = 0;
         let m;
         while ((m = re.exec(s)) !== null) {
-          const cand = m[1].trim().replace(/^(le|la|les|un|une|des|the|a|an)\s+/i, '').trim();
+          const cand = m[1].trim().replace(/^(le|la|les|un|une|des|ce|cette|ces|the|a|an)\s+/i, '').trim();
           const norm = normalizeForRecall(cand);
+          if (/\b(dont|que|qui|quoi|quel|quelle|quels|plus|moins|autre|deux|trois)\b/i.test(norm)) {
+            continue;
+          }
           if (cand.length >= 4 && !STOPWORDS.has(norm) && !seen.has(norm)) {
             seen.add(norm);
             concepts.push({ term: cand, definition: s });
@@ -197,7 +216,7 @@
   }
 
   function buildStudySession({ rawText, courseLang, level, titleOverride, photos }) {
-    const cleanText = String(rawText || '').trim();
+    const cleanText = fixLatexPdfAccents(String(rawText || '').trim());
     let sentences = splitSentences(cleanText);
     if (!sentences.length) sentences = [cleanText];
 
@@ -433,7 +452,7 @@
     // 1. Prefer Cloudflare Worker backend (keeps API key strictly secret)
     if (workerUrl) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 45000);
+      const timer = setTimeout(() => controller.abort(), 55000);
       try {
         const res = await fetch(workerUrl, {
           method: 'POST',
@@ -693,10 +712,11 @@
           if (p >= end && totalClean >= 2500) break;
         }
 
-        const bestText = (cleanChunks.join('\n').trim().length >= 200
-          ? cleanChunks.join('\n')
-          : rawChunks.join('\n')
-        ).trim();
+        const bestText = fixLatexPdfAccents(
+          cleanChunks.join('\n').trim().length >= 200
+            ? cleanChunks.join('\n')
+            : rawChunks.join('\n')
+        );
 
         if (bestText.length >= 30) {
           return {

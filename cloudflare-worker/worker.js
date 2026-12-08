@@ -334,7 +334,7 @@ async function callGemini(env, prompt, photos) {
       )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
 
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 14000);
+      const timer = setTimeout(() => controller.abort(), 10000);
 
       try {
         const res = await fetch(endpoint, {
@@ -344,7 +344,8 @@ async function callGemini(env, prompt, photos) {
           body: JSON.stringify({
             contents: [{ parts }],
             generationConfig: {
-              temperature: 0.25,
+              temperature: 0.2,
+              maxOutputTokens: 2048,
               responseMimeType: 'application/json',
               responseSchema: GEMINI_RESPONSE_SCHEMA
             }
@@ -356,7 +357,7 @@ async function callGemini(env, prompt, photos) {
           const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (!rawText) continue;
           try {
-            return { ok: true, data: parseJsonSafe(rawText) };
+            return { ok: true, model, data: parseJsonSafe(rawText) };
           } catch (parseErr) {
             lastError = `JSON parse error [${model}]: ${parseErr.message}`;
             continue;

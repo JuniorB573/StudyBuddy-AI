@@ -1688,6 +1688,7 @@
   }
 
   function openAiConfigModal() {
+    if (!global.SB_AUTH.isAdmin(state.user)) return;
     const copy = t();
     const cfg = global.SB_STORAGE.getAiConfig();
 

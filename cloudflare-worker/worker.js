@@ -69,13 +69,17 @@ export default {
 
       let data;
       let providerUsed;
+      let modelUsed;
 
       if (env.GEMINI_API_KEY) {
         providerUsed = 'gemini';
-        data = await callGemini(env, prompt, photos);
+        const gemRes = await callGemini(env, prompt, photos);
+        data = gemRes.data;
+        modelUsed = gemRes.model;
       } else if (env.OPENAI_API_KEY) {
         providerUsed = 'openai';
         data = await callOpenAI(env, prompt);
+        modelUsed = env.OPENAI_MODEL || 'gpt-4o-mini';
       } else {
         return jsonResponse(
           {
@@ -91,6 +95,7 @@ export default {
         {
           ok: true,
           provider: providerUsed,
+          model: modelUsed,
           data
         },
         200,
@@ -169,7 +174,7 @@ function levelInstructions(level, courseLang) {
 
 function buildPrompt({ rawText, courseLang, level }) {
   const guidance = levelInstructions(level, courseLang);
-  const clipped = rawText.slice(0, 24000);
+  const clipped = rawText.slice(0, 12000);
 
   return `You are StudyBuddy AI, an elite academic tutor creating high-craft study materials.
 Target output language: ${courseLang}
@@ -310,8 +315,8 @@ async function discoverGeminiModels(apiKey) {
 async function callGemini(env, prompt, photos) {
   const preferred = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const fastCandidates = Array.from(
-    new Set([preferred, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-3.7-flash'])
-  );
+    new Set([preferred, 'gemini-3.5-flash-lite', 'gemini-3.5-flash'])
+  ).slice(0, 2);
   const parts = [{ text: prompt }];
 
   for (const dataUrl of photos) {
@@ -334,7 +339,7 @@ async function callGemini(env, prompt, photos) {
       )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
 
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
+      const timer = setTimeout(() => controller.abort(), 24000);
 
       try {
         const res = await fetch(endpoint, {
@@ -383,13 +388,13 @@ async function callGemini(env, prompt, photos) {
   };
 
   const firstAttempt = await tryModels(fastCandidates);
-  if (firstAttempt.ok) return firstAttempt.data;
+  if (firstAttempt.ok) return firstAttempt;
 
   const discovered = await discoverGeminiModels(env.GEMINI_API_KEY);
-  const remaining = discovered.filter((m) => !fastCandidates.includes(m));
+  const remaining = discovered.filter((m) => !fastCandidates.includes(m)).slice(0, 1);
   if (remaining.length) {
     const secondAttempt = await tryModels(remaining);
-    if (secondAttempt.ok) return secondAttempt.data;
+    if (secondAttempt.ok) return secondAttempt;
     throw new Error(secondAttempt.error);
   }
 

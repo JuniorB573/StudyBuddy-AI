@@ -452,21 +452,23 @@
     // 1. Prefer Cloudflare Worker backend (keeps API key strictly secret)
     if (workerUrl) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 55000);
+      const timer = setTimeout(() => controller.abort(), 65000);
       try {
         const res = await fetch(workerUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
           body: JSON.stringify({
-            rawText,
+            rawText: String(rawText || '').slice(0, 14000),
             courseLang,
             level,
             photos: Array.isArray(photos) ? photos.slice(0, 2) : []
           })
         });
-        if (!res.ok) throw new Error(`Worker HTTP ${res.status}`);
-        const payload = await res.json();
+        const payload = await res.json().catch(() => null);
+        if (!res.ok) {
+          throw new Error((payload && payload.error) || `Worker HTTP ${res.status}`);
+        }
         if (!payload || !payload.ok || !payload.data) {
           throw new Error((payload && payload.error) || 'Invalid worker response');
         }
